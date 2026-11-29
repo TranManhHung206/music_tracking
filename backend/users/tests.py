@@ -198,11 +198,14 @@ class Phase1AuthSecurityTests(TestCase):
             "access_token": "sp_acc_new",
             "refresh_token": "sp_ref_new",
             "expires_in": 3600,
-        }), patch("requests.Session.get", return_value=mock_me):
+        }), patch("requests.Session.get", return_value=mock_me), patch(
+            "users.views._dispatch_initial_sync"
+        ) as mock_dispatch:
             resp = self.client.get(
                 f"/api/users/spotify/callback/?code=good_code&state={state}",
                 HTTP_ACCEPT="text/html",
             )
+        mock_dispatch.assert_called_once()
 
         self.assertEqual(resp.status_code, 302)
         location = resp["Location"]

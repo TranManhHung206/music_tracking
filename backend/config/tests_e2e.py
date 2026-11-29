@@ -199,8 +199,24 @@ class EndToEndSystemIntegrationTests(APITestCase):
             features_synced=True,
         )
 
-        # 1. Sinh AI Persona qua POST API
-        res_p = self.client.post('/api/ai/persona/generate/', {'period_type': 'monthly'})
+        # 1. Sinh AI Persona qua POST API (mock tại biên provider ngoài để giữ orchestration thật)
+        from unittest.mock import patch
+        mock_persona_payload = {
+            "persona_title": "The Sonic Synthesizer",
+            "tagline": "Năng lượng cân bằng giữa giai điệu điện tử và chiều sâu cảm xúc.",
+            "vibe_summary": "Bạn nghe nhạc ổn định với sự kết hợp hài hòa giữa nhịp điệu và chiều sâu.",
+            "mood_distribution": {"energetic": 45, "focused": 35, "melancholic": 20},
+            "recommended_listening_time": "20:00 - 22:00",
+            "ai_advice": "Tiếp tục duy trì sự cân bằng âm nhạc hiện tại.",
+        }
+        with patch(
+            "ai_engine.services.ai_persona.get_ai_provider_order",
+            return_value=["groq"],
+        ), patch(
+            "ai_engine.services.ai_persona.call_groq_inference",
+            return_value=(mock_persona_payload, "groq:mock-model"),
+        ), patch.dict("os.environ", {"GROQ_API_KEY": "test-mock-key"}):
+            res_p = self.client.post('/api/ai/persona/generate/', {'period_type': 'monthly'})
         self.assertEqual(res_p.status_code, status.HTTP_201_CREATED)
         persona_data = res_p.json()
         self.assertIn('persona_title', persona_data)
