@@ -1,0 +1,1531 @@
+{
+  "schema_version": 1,
+  "note": "Baseline nợ định dạng M1-FORMAT theo identity (không che lỗi mới).",
+  "total_violations": 254,
+  "violations": [
+    {
+      "identity": "backend/ai_engine/models.py::PY-DOC-001::AIMusicPersona.__str__",
+      "path": "backend/ai_engine/models.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "AIMusicPersona.__str__"
+    },
+    {
+      "identity": "backend/ai_engine/tests.py::PY-DOC-001::AIEngineBaseTestCase.setUp",
+      "path": "backend/ai_engine/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "AIEngineBaseTestCase.setUp"
+    },
+    {
+      "identity": "backend/ai_engine/tests.py::PY-DOC-001::VectorizationAndKNNTests.test_normalize_tempo_bounds",
+      "path": "backend/ai_engine/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "VectorizationAndKNNTests.test_normalize_tempo_bounds"
+    },
+    {
+      "identity": "backend/ai_engine/tests.py::PY-DOC-001::VectorizationAndKNNTests.test_extract_track_vector_dimensions_and_ranges",
+      "path": "backend/ai_engine/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "VectorizationAndKNNTests.test_extract_track_vector_dimensions_and_ranges"
+    },
+    {
+      "identity": "backend/ai_engine/tests.py::PY-DOC-001::VectorizationAndKNNTests.test_apply_feature_weights",
+      "path": "backend/ai_engine/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "VectorizationAndKNNTests.test_apply_feature_weights"
+    },
+    {
+      "identity": "backend/ai_engine/tests.py::PY-DOC-001::VectorizationAndKNNTests.test_knn_song_recommendations_ranking",
+      "path": "backend/ai_engine/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "VectorizationAndKNNTests.test_knn_song_recommendations_ranking"
+    },
+    {
+      "identity": "backend/ai_engine/tests.py::PY-DOC-001::VectorizationAndKNNTests.test_knn_song_recommendations_deduplication",
+      "path": "backend/ai_engine/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "VectorizationAndKNNTests.test_knn_song_recommendations_deduplication"
+    },
+    {
+      "identity": "backend/ai_engine/tests.py::PY-DOC-001::AIPersonaGenerationTests.test_heuristic_persona_schema_and_mood_sum",
+      "path": "backend/ai_engine/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "AIPersonaGenerationTests.test_heuristic_persona_schema_and_mood_sum"
+    },
+    {
+      "identity": "backend/ai_engine/tests.py::PY-DOC-001::AIPersonaGenerationTests.test_generate_and_save_persona_creates_db_record",
+      "path": "backend/ai_engine/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "AIPersonaGenerationTests.test_generate_and_save_persona_creates_db_record"
+    },
+    {
+      "identity": "backend/ai_engine/tests.py::PY-DOC-001::AIApiEndpointsTests.test_unauthenticated_request_rejected",
+      "path": "backend/ai_engine/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "AIApiEndpointsTests.test_unauthenticated_request_rejected"
+    },
+    {
+      "identity": "backend/ai_engine/tests.py::PY-DOC-001::AIApiEndpointsTests.test_persona_generate_api",
+      "path": "backend/ai_engine/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "AIApiEndpointsTests.test_persona_generate_api"
+    },
+    {
+      "identity": "backend/ai_engine/tests.py::PY-DOC-001::AIApiEndpointsTests.test_persona_latest_api",
+      "path": "backend/ai_engine/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "AIApiEndpointsTests.test_persona_latest_api"
+    },
+    {
+      "identity": "backend/ai_engine/tests.py::PY-DOC-001::AIApiEndpointsTests.test_persona_history_api",
+      "path": "backend/ai_engine/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "AIApiEndpointsTests.test_persona_history_api"
+    },
+    {
+      "identity": "backend/ai_engine/tests.py::PY-DOC-001::AIApiEndpointsTests.test_recommendations_api",
+      "path": "backend/ai_engine/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "AIApiEndpointsTests.test_recommendations_api"
+    },
+    {
+      "identity": "backend/ai_engine/tests.py::PY-DOC-001::AIApiEndpointsTests.test_music_facts_preview_mode_without_trigger",
+      "path": "backend/ai_engine/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "AIApiEndpointsTests.test_music_facts_preview_mode_without_trigger"
+    },
+    {
+      "identity": "backend/ai_engine/tests.py::PY-DOC-001::AIApiEndpointsTests.test_music_facts_manual_trigger",
+      "path": "backend/ai_engine/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "AIApiEndpointsTests.test_music_facts_manual_trigger"
+    },
+    {
+      "identity": "backend/ai_engine/tests.py::PY-DOC-001::AIApiEndpointsTests.test_cascading_primary_to_backup_model",
+      "path": "backend/ai_engine/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "AIApiEndpointsTests.test_cascading_primary_to_backup_model"
+    },
+    {
+      "identity": "backend/ai_engine/tests.py::PY-DOC-001::AIApiEndpointsTests.test_cascading_primary_to_backup_model.side_effect_exec",
+      "path": "backend/ai_engine/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "AIApiEndpointsTests.test_cascading_primary_to_backup_model.side_effect_exec"
+    },
+    {
+      "identity": "backend/ai_engine/tests.py::PY-DOC-001::AIApiEndpointsTests.test_cascading_all_fail_to_heuristic",
+      "path": "backend/ai_engine/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "AIApiEndpointsTests.test_cascading_all_fail_to_heuristic"
+    },
+    {
+      "identity": "backend/ai_engine/tests.py::PY-DOC-001::AIApiEndpointsTests.test_music_facts_unauthenticated_rejected",
+      "path": "backend/ai_engine/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "AIApiEndpointsTests.test_music_facts_unauthenticated_rejected"
+    },
+    {
+      "identity": "backend/ai_engine/tests.py::PY-DOC-001::AIApiEndpointsTests.test_execute_groq_react_loop_multi_tool_synthesis",
+      "path": "backend/ai_engine/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "AIApiEndpointsTests.test_execute_groq_react_loop_multi_tool_synthesis"
+    },
+    {
+      "identity": "backend/ai_engine/tests.py::PY-DOC-001::AIApiEndpointsTests.test_execute_groq_react_loop_multi_tool_synthesis.mock_create",
+      "path": "backend/ai_engine/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "AIApiEndpointsTests.test_execute_groq_react_loop_multi_tool_synthesis.mock_create"
+    },
+    {
+      "identity": "backend/ai_engine/tests.py::PY-DOC-001::AIApiEndpointsTests.test_investigation_leads_and_tool_definitions_integrity",
+      "path": "backend/ai_engine/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "AIApiEndpointsTests.test_investigation_leads_and_tool_definitions_integrity"
+    },
+    {
+      "identity": "backend/ai_engine/tests.py::PY-DOC-001::AIApiEndpointsTests.test_heuristic_facts_randomized_diversity",
+      "path": "backend/ai_engine/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "AIApiEndpointsTests.test_heuristic_facts_randomized_diversity"
+    },
+    {
+      "identity": "backend/ai_engine/tests.py::PY-DOC-001::Phase1FactsSecurityAndTimezoneTests.tearDown",
+      "path": "backend/ai_engine/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "Phase1FactsSecurityAndTimezoneTests.tearDown"
+    },
+    {
+      "identity": "backend/ai_engine/tests.py::PY-DOC-001::Phase1FactsSecurityAndTimezoneTests.test_search_codebase_not_exposed_in_facts_agent",
+      "path": "backend/ai_engine/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "Phase1FactsSecurityAndTimezoneTests.test_search_codebase_not_exposed_in_facts_agent"
+    },
+    {
+      "identity": "backend/ai_engine/tests.py::PY-DOC-001::Phase1FactsSecurityAndTimezoneTests.test_parse_period_to_bounds_respects_localdate",
+      "path": "backend/ai_engine/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "Phase1FactsSecurityAndTimezoneTests.test_parse_period_to_bounds_respects_localdate"
+    },
+    {
+      "identity": "backend/ai_engine/tests.py::PY-DOC-001::OpenAICompatibleLLMClientTests.test_url_normalization_and_provider_order",
+      "path": "backend/ai_engine/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "OpenAICompatibleLLMClientTests.test_url_normalization_and_provider_order"
+    },
+    {
+      "identity": "backend/ai_engine/tests.py::PY-DOC-001::OpenAICompatibleLLMClientTests.test_extract_json_object_strips_think_blocks_and_fences",
+      "path": "backend/ai_engine/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "OpenAICompatibleLLMClientTests.test_extract_json_object_strips_think_blocks_and_fences"
+    },
+    {
+      "identity": "backend/ai_engine/tests.py::PY-DOC-001::OpenAICompatibleLLMClientTests.test_openai_compatible_client_retries_without_response_format_on_400",
+      "path": "backend/ai_engine/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "OpenAICompatibleLLMClientTests.test_openai_compatible_client_retries_without_response_format_on_400"
+    },
+    {
+      "identity": "backend/ai_engine/tests.py::PY-DOC-001::OpenAICompatibleLLMClientTests.test_openai_compatible_client_retries_without_response_format_on_400.fake_post",
+      "path": "backend/ai_engine/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "OpenAICompatibleLLMClientTests.test_openai_compatible_client_retries_without_response_format_on_400.fake_post"
+    },
+    {
+      "identity": "backend/ai_engine/tests.py::PY-DOC-001::OpenAICompatibleLLMClientTests.test_all_four_ai_modules_use_openai_compatible_when_configured",
+      "path": "backend/ai_engine/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "OpenAICompatibleLLMClientTests.test_all_four_ai_modules_use_openai_compatible_when_configured"
+    },
+    {
+      "identity": "backend/ai_engine/tests_assistant.py::PY-DOC-001::HybridAssistantTestCase.setUp",
+      "path": "backend/ai_engine/tests_assistant.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "HybridAssistantTestCase.setUp"
+    },
+    {
+      "identity": "backend/ai_engine/tests_assistant.py::PY-DOC-001::HybridAssistantTestCase.test_unauthenticated_rejected",
+      "path": "backend/ai_engine/tests_assistant.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "HybridAssistantTestCase.test_unauthenticated_rejected"
+    },
+    {
+      "identity": "backend/ai_engine/tests_assistant.py::PY-DOC-001::HybridAssistantTestCase.test_user_scope_and_session_isolation",
+      "path": "backend/ai_engine/tests_assistant.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "HybridAssistantTestCase.test_user_scope_and_session_isolation"
+    },
+    {
+      "identity": "backend/ai_engine/tests_assistant.py::PY-DOC-001::HybridAssistantTestCase.test_music_question_routes_without_codebase_rag",
+      "path": "backend/ai_engine/tests_assistant.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "HybridAssistantTestCase.test_music_question_routes_without_codebase_rag"
+    },
+    {
+      "identity": "backend/ai_engine/tests_assistant.py::PY-DOC-001::HybridAssistantTestCase.test_website_question_routes_and_redacts_for_regular_user",
+      "path": "backend/ai_engine/tests_assistant.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "HybridAssistantTestCase.test_website_question_routes_and_redacts_for_regular_user"
+    },
+    {
+      "identity": "backend/ai_engine/tests_assistant.py::PY-DOC-001::HybridAssistantTestCase.test_ambiguous_query_returns_clarification_without_calling_domains",
+      "path": "backend/ai_engine/tests_assistant.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "HybridAssistantTestCase.test_ambiguous_query_returns_clarification_without_calling_domains"
+    },
+    {
+      "identity": "backend/ai_engine/tests_assistant.py::PY-DOC-001::HybridAssistantTestCase.test_out_of_scope_trivia_in_music_mode_does_not_fabricate_stats",
+      "path": "backend/ai_engine/tests_assistant.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "HybridAssistantTestCase.test_out_of_scope_trivia_in_music_mode_does_not_fabricate_stats"
+    },
+    {
+      "identity": "backend/ai_engine/tests_assistant.py::PY-DOC-001::HybridAssistantTestCase.test_period_scope_respects_dashboard_vs_requested_period",
+      "path": "backend/ai_engine/tests_assistant.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "HybridAssistantTestCase.test_period_scope_respects_dashboard_vs_requested_period"
+    },
+    {
+      "identity": "backend/ai_engine/tests_assistant.py::PY-DOC-001::HybridAssistantTestCase.test_provider_failure_graceful_fallback_and_session_clear",
+      "path": "backend/ai_engine/tests_assistant.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "HybridAssistantTestCase.test_provider_failure_graceful_fallback_and_session_clear"
+    },
+    {
+      "identity": "backend/ai_engine/tests_assistant.py::PY-DOC-001::HybridAssistantTestCase.test_rolling_compressed_memory_beyond_six_turns_and_xml_sanitization.fake_openai",
+      "path": "backend/ai_engine/tests_assistant.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "HybridAssistantTestCase.test_rolling_compressed_memory_beyond_six_turns_and_xml_sanitization.fake_openai"
+    },
+    {
+      "identity": "backend/ai_engine/tests_assistant.py::PY-DOC-001::HybridAssistantTestCase.test_agentic_memory_crud_tool_and_inline_memory_ops.fake_llm_with_mem_ops",
+      "path": "backend/ai_engine/tests_assistant.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "HybridAssistantTestCase.test_agentic_memory_crud_tool_and_inline_memory_ops.fake_llm_with_mem_ops"
+    },
+    {
+      "identity": "backend/ai_engine/tests_assistant.py::PY-DOC-001::HybridAssistantTestCase.test_zero_data_and_missing_artist_use_llm_instead_of_hardcoded_guard.fake_llm_zero_data",
+      "path": "backend/ai_engine/tests_assistant.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "HybridAssistantTestCase.test_zero_data_and_missing_artist_use_llm_instead_of_hardcoded_guard.fake_llm_zero_data"
+    },
+    {
+      "identity": "backend/ai_engine/tests_rag.py::PY-DOC-001::PythonASTChunkerTestCase.setUp",
+      "path": "backend/ai_engine/tests_rag.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "PythonASTChunkerTestCase.setUp"
+    },
+    {
+      "identity": "backend/ai_engine/tests_rag.py::PY-DOC-001::PythonASTChunkerTestCase.test_chunk_class_and_methods",
+      "path": "backend/ai_engine/tests_rag.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "PythonASTChunkerTestCase.test_chunk_class_and_methods"
+    },
+    {
+      "identity": "backend/ai_engine/tests_rag.py::PY-DOC-001::MarkdownDocChunkerTestCase.setUp",
+      "path": "backend/ai_engine/tests_rag.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "MarkdownDocChunkerTestCase.setUp"
+    },
+    {
+      "identity": "backend/ai_engine/tests_rag.py::PY-DOC-001::MarkdownDocChunkerTestCase.test_chunk_markdown_headings",
+      "path": "backend/ai_engine/tests_rag.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "MarkdownDocChunkerTestCase.test_chunk_markdown_headings"
+    },
+    {
+      "identity": "backend/ai_engine/tests_rag.py::PY-DOC-001::IdempotentStoresTestCase.setUp",
+      "path": "backend/ai_engine/tests_rag.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "IdempotentStoresTestCase.setUp"
+    },
+    {
+      "identity": "backend/ai_engine/tests_rag.py::PY-DOC-001::IdempotentStoresTestCase.test_upsert_idempotent",
+      "path": "backend/ai_engine/tests_rag.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "IdempotentStoresTestCase.test_upsert_idempotent"
+    },
+    {
+      "identity": "backend/ai_engine/tests_rag.py::PY-DOC-001::HybridRetrieverRRFTestCase.test_rrf_agreement_elevates_chunk",
+      "path": "backend/ai_engine/tests_rag.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "HybridRetrieverRRFTestCase.test_rrf_agreement_elevates_chunk"
+    },
+    {
+      "identity": "backend/ai_engine/tests_rag.py::PY-DOC-001::CitationValidatorTestCase.setUp",
+      "path": "backend/ai_engine/tests_rag.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "CitationValidatorTestCase.setUp"
+    },
+    {
+      "identity": "backend/ai_engine/tests_rag.py::PY-DOC-001::CitationValidatorTestCase.test_escape_hatch_detection",
+      "path": "backend/ai_engine/tests_rag.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "CitationValidatorTestCase.test_escape_hatch_detection"
+    },
+    {
+      "identity": "backend/ai_engine/tests_rag.py::PY-DOC-001::CitationValidatorTestCase.test_valid_physical_file_citation",
+      "path": "backend/ai_engine/tests_rag.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "CitationValidatorTestCase.test_valid_physical_file_citation"
+    },
+    {
+      "identity": "backend/ai_engine/tests_rag.py::PY-DOC-001::CitationValidatorTestCase.test_hallucinated_citation_rejected",
+      "path": "backend/ai_engine/tests_rag.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "CitationValidatorTestCase.test_hallucinated_citation_rejected"
+    },
+    {
+      "identity": "backend/ai_engine/tests_rag.py::PY-DOC-001::CodebaseRAGAPITestCase.setUp",
+      "path": "backend/ai_engine/tests_rag.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "CodebaseRAGAPITestCase.setUp"
+    },
+    {
+      "identity": "backend/ai_engine/tests_rag.py::PY-DOC-001::CodebaseRAGAPITestCase.test_query_endpoint_validation",
+      "path": "backend/ai_engine/tests_rag.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "CodebaseRAGAPITestCase.test_query_endpoint_validation"
+    },
+    {
+      "identity": "backend/ai_engine/tests_rag.py::PY-DOC-001::CodebaseRAGAPITestCase.test_query_endpoint_authenticated",
+      "path": "backend/ai_engine/tests_rag.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "CodebaseRAGAPITestCase.test_query_endpoint_authenticated"
+    },
+    {
+      "identity": "backend/ai_engine/tests_rag.py::PY-DOC-001::CodebaseRAGAPITestCase.test_index_endpoint_requires_admin",
+      "path": "backend/ai_engine/tests_rag.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "CodebaseRAGAPITestCase.test_index_endpoint_requires_admin"
+    },
+    {
+      "identity": "backend/ai_engine/views.py::PY-DOC-001::PersonaGenerateView.post",
+      "path": "backend/ai_engine/views.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "PersonaGenerateView.post"
+    },
+    {
+      "identity": "backend/ai_engine/views.py::PY-DOC-001::PersonaLatestView.get",
+      "path": "backend/ai_engine/views.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "PersonaLatestView.get"
+    },
+    {
+      "identity": "backend/ai_engine/views.py::PY-DOC-001::PersonaHistoryView.get",
+      "path": "backend/ai_engine/views.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "PersonaHistoryView.get"
+    },
+    {
+      "identity": "backend/ai_engine/views.py::PY-DOC-001::SongRecommendationsView.get",
+      "path": "backend/ai_engine/views.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "SongRecommendationsView.get"
+    },
+    {
+      "identity": "backend/ai_engine/views.py::PY-DOC-001::MusicFactsView.get",
+      "path": "backend/ai_engine/views.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "MusicFactsView.get"
+    },
+    {
+      "identity": "backend/ai_engine/views.py::PY-DOC-001::CodebaseQueryView.post",
+      "path": "backend/ai_engine/views.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "CodebaseQueryView.post"
+    },
+    {
+      "identity": "backend/ai_engine/views.py::PY-DOC-001::CodebaseIndexView.post",
+      "path": "backend/ai_engine/views.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "CodebaseIndexView.post"
+    },
+    {
+      "identity": "backend/ai_engine/views.py::PY-DOC-001::HybridAssistantQueryView.post",
+      "path": "backend/ai_engine/views.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "HybridAssistantQueryView.post"
+    },
+    {
+      "identity": "backend/ai_engine/views.py::PY-DOC-001::HybridAssistantSessionClearView.post",
+      "path": "backend/ai_engine/views.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "HybridAssistantSessionClearView.post"
+    },
+    {
+      "identity": "backend/ai_engine/views.py::PY-DOC-001::HybridAssistantSessionClearView.delete",
+      "path": "backend/ai_engine/views.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "HybridAssistantSessionClearView.delete"
+    },
+    {
+      "identity": "backend/ai_engine/evals/runner.py::PY-DOC-001::EvaluationRunner.__init__",
+      "path": "backend/ai_engine/evals/runner.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "EvaluationRunner.__init__"
+    },
+    {
+      "identity": "backend/ai_engine/services/llm_client.py::PY-DOC-001::OpenAICompatibleConfig.is_configured",
+      "path": "backend/ai_engine/services/llm_client.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "OpenAICompatibleConfig.is_configured"
+    },
+    {
+      "identity": "backend/ai_engine/services/llm_client.py::PY-DOC-001::OpenAICompatibleConfig.model_candidates",
+      "path": "backend/ai_engine/services/llm_client.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "OpenAICompatibleConfig.model_candidates"
+    },
+    {
+      "identity": "backend/ai_engine/services/llm_client.py::PY-DOC-001::_parse_tool_calls",
+      "path": "backend/ai_engine/services/llm_client.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "_parse_tool_calls"
+    },
+    {
+      "identity": "backend/ai_engine/services/llm_client.py::PY-DOC-001::_ChatCompletionsAdapter.__init__",
+      "path": "backend/ai_engine/services/llm_client.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "_ChatCompletionsAdapter.__init__"
+    },
+    {
+      "identity": "backend/ai_engine/services/llm_client.py::PY-DOC-001::_ChatCompletionsAdapter.create",
+      "path": "backend/ai_engine/services/llm_client.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "_ChatCompletionsAdapter.create"
+    },
+    {
+      "identity": "backend/ai_engine/services/llm_client.py::PY-DOC-001::OpenAICompatibleClient.__init__",
+      "path": "backend/ai_engine/services/llm_client.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "OpenAICompatibleClient.__init__"
+    },
+    {
+      "identity": "backend/ai_engine/services/llm_client.py::PY-DOC-001::OpenAICompatibleClient._build_headers",
+      "path": "backend/ai_engine/services/llm_client.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "OpenAICompatibleClient._build_headers"
+    },
+    {
+      "identity": "backend/ai_engine/services/llm_client.py::PY-DOC-001::OpenAICompatibleClient._post_payload",
+      "path": "backend/ai_engine/services/llm_client.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "OpenAICompatibleClient._post_payload"
+    },
+    {
+      "identity": "backend/ai_engine/services/llm_client.py::PY-DOC-001::OpenAICompatibleClient.create_chat_completion",
+      "path": "backend/ai_engine/services/llm_client.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "OpenAICompatibleClient.create_chat_completion"
+    },
+    {
+      "identity": "backend/ai_engine/services/security_guard.py::PY-DOC-001::_normalize_for_security",
+      "path": "backend/ai_engine/services/security_guard.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "_normalize_for_security"
+    },
+    {
+      "identity": "backend/ai_engine/services/assistant/artist_tools.py::PY-DOC-001::_format_duration_vi",
+      "path": "backend/ai_engine/services/assistant/artist_tools.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "_format_duration_vi"
+    },
+    {
+      "identity": "backend/ai_engine/services/assistant/artist_tools.py::PY-DOC-001::_parse_iso_date",
+      "path": "backend/ai_engine/services/assistant/artist_tools.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "_parse_iso_date"
+    },
+    {
+      "identity": "backend/ai_engine/services/assistant/artist_tools.py::PY-DOC-001::_date_bounds_aware",
+      "path": "backend/ai_engine/services/assistant/artist_tools.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "_date_bounds_aware"
+    },
+    {
+      "identity": "backend/ai_engine/services/assistant/artist_tools.py::PY-DOC-001::_infer_period_type",
+      "path": "backend/ai_engine/services/assistant/artist_tools.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "_infer_period_type"
+    },
+    {
+      "identity": "backend/ai_engine/services/assistant/genre_tools.py::PY-DOC-001::_format_duration_vi",
+      "path": "backend/ai_engine/services/assistant/genre_tools.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "_format_duration_vi"
+    },
+    {
+      "identity": "backend/ai_engine/services/assistant/genre_tools.py::PY-DOC-001::_parse_bounds",
+      "path": "backend/ai_engine/services/assistant/genre_tools.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "_parse_bounds"
+    },
+    {
+      "identity": "backend/ai_engine/services/assistant/intent_router.py::PY-DOC-001::_score_phrases",
+      "path": "backend/ai_engine/services/assistant/intent_router.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "_score_phrases"
+    },
+    {
+      "identity": "backend/ai_engine/services/assistant/memory_tools.py::PY-DOC-001::_sanitize_text",
+      "path": "backend/ai_engine/services/assistant/memory_tools.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "_sanitize_text"
+    },
+    {
+      "identity": "backend/ai_engine/services/assistant/memory_tools.py::PY-DOC-001::_sanitize_key",
+      "path": "backend/ai_engine/services/assistant/memory_tools.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "_sanitize_key"
+    },
+    {
+      "identity": "backend/ai_engine/services/assistant/memory_tools.py::PY-DOC-001::_validate_period_payload",
+      "path": "backend/ai_engine/services/assistant/memory_tools.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "_validate_period_payload"
+    },
+    {
+      "identity": "backend/ai_engine/services/assistant/music_tools.py::PY-DOC-001::_make_bounds",
+      "path": "backend/ai_engine/services/assistant/music_tools.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "_make_bounds"
+    },
+    {
+      "identity": "backend/ai_engine/services/assistant/music_tools.py::PY-DOC-001::_extract_dashboard_bounds",
+      "path": "backend/ai_engine/services/assistant/music_tools.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "_extract_dashboard_bounds"
+    },
+    {
+      "identity": "backend/ai_engine/services/assistant/music_tools.py::PY-DOC-001::_parse_period_dict",
+      "path": "backend/ai_engine/services/assistant/music_tools.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "_parse_period_dict"
+    },
+    {
+      "identity": "backend/ai_engine/services/assistant/music_tools.py::PY-DOC-001::_format_duration_vi",
+      "path": "backend/ai_engine/services/assistant/music_tools.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "_format_duration_vi"
+    },
+    {
+      "identity": "backend/ai_engine/services/assistant/music_tools.py::PY-DOC-001::_slug_key",
+      "path": "backend/ai_engine/services/assistant/music_tools.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "_slug_key"
+    },
+    {
+      "identity": "backend/ai_engine/services/assistant/service.py::PY-DOC-001::HybridAssistantService._try_openai_compatible_music",
+      "path": "backend/ai_engine/services/assistant/service.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "HybridAssistantService._try_openai_compatible_music"
+    },
+    {
+      "identity": "backend/ai_engine/services/assistant/service.py::PY-DOC-001::HybridAssistantService._try_groq_music",
+      "path": "backend/ai_engine/services/assistant/service.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "HybridAssistantService._try_groq_music"
+    },
+    {
+      "identity": "backend/ai_engine/services/assistant/service.py::PY-DOC-001::HybridAssistantService._try_gemini_music",
+      "path": "backend/ai_engine/services/assistant/service.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "HybridAssistantService._try_gemini_music"
+    },
+    {
+      "identity": "backend/ai_engine/services/assistant/session_store.py::PY-DOC-001::_default_persistent_memory",
+      "path": "backend/ai_engine/services/assistant/session_store.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "_default_persistent_memory"
+    },
+    {
+      "identity": "backend/ai_engine/services/assistant/session_store.py::PY-DOC-001::_normalize_persistent_memory",
+      "path": "backend/ai_engine/services/assistant/session_store.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "_normalize_persistent_memory"
+    },
+    {
+      "identity": "backend/ai_engine/services/assistant/session_store.py::PY-DOC-001::_sanitize_session_id",
+      "path": "backend/ai_engine/services/assistant/session_store.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "_sanitize_session_id"
+    },
+    {
+      "identity": "backend/ai_engine/services/assistant/session_store.py::PY-DOC-001::_build_cache_key",
+      "path": "backend/ai_engine/services/assistant/session_store.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "_build_cache_key"
+    },
+    {
+      "identity": "backend/ai_engine/services/assistant/session_store.py::PY-DOC-001::_condense_text",
+      "path": "backend/ai_engine/services/assistant/session_store.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "_condense_text"
+    },
+    {
+      "identity": "backend/ai_engine/services/assistant/session_store.py::PY-DOC-001::_format_evicted_turn_line",
+      "path": "backend/ai_engine/services/assistant/session_store.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "_format_evicted_turn_line"
+    },
+    {
+      "identity": "backend/ai_engine/services/assistant/website_support.py::PY-DOC-001::_build_topics_from_citations",
+      "path": "backend/ai_engine/services/assistant/website_support.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "_build_topics_from_citations"
+    },
+    {
+      "identity": "backend/ai_engine/services/assistant/website_support.py::PY-DOC-001::_sanitize_answer_for_end_user",
+      "path": "backend/ai_engine/services/assistant/website_support.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "_sanitize_answer_for_end_user"
+    },
+    {
+      "identity": "backend/ai_engine/services/rag/service.py::PY-DOC-001::CodebaseRAGService.__init__",
+      "path": "backend/ai_engine/services/rag/service.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "CodebaseRAGService.__init__"
+    },
+    {
+      "identity": "backend/ai_engine/services/rag/service.py::PY-DOC-001::CodebaseRAGService._try_openai_compatible",
+      "path": "backend/ai_engine/services/rag/service.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "CodebaseRAGService._try_openai_compatible"
+    },
+    {
+      "identity": "backend/ai_engine/services/rag/service.py::PY-DOC-001::CodebaseRAGService._try_groq",
+      "path": "backend/ai_engine/services/rag/service.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "CodebaseRAGService._try_groq"
+    },
+    {
+      "identity": "backend/ai_engine/services/rag/service.py::PY-DOC-001::CodebaseRAGService._try_gemini",
+      "path": "backend/ai_engine/services/rag/service.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "CodebaseRAGService._try_gemini"
+    },
+    {
+      "identity": "backend/ai_engine/services/rag/grounding/citation_validator.py::PY-DOC-001::CitationValidator.__init__",
+      "path": "backend/ai_engine/services/rag/grounding/citation_validator.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "CitationValidator.__init__"
+    },
+    {
+      "identity": "backend/ai_engine/services/rag/grounding/prompt_builder.py::PY-DOC-001::GroundingPromptBuilder.__init__",
+      "path": "backend/ai_engine/services/rag/grounding/prompt_builder.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "GroundingPromptBuilder.__init__"
+    },
+    {
+      "identity": "backend/ai_engine/services/rag/ingestion/doc_chunker.py::PY-DOC-001::MarkdownDocChunker.__init__",
+      "path": "backend/ai_engine/services/rag/ingestion/doc_chunker.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "MarkdownDocChunker.__init__"
+    },
+    {
+      "identity": "backend/ai_engine/services/rag/ingestion/pipeline.py::PY-DOC-001::IngestionPipeline.__init__",
+      "path": "backend/ai_engine/services/rag/ingestion/pipeline.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "IngestionPipeline.__init__"
+    },
+    {
+      "identity": "backend/ai_engine/services/rag/ingestion/python_chunker.py::PY-DOC-001::PythonASTChunker.__init__",
+      "path": "backend/ai_engine/services/rag/ingestion/python_chunker.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "PythonASTChunker.__init__"
+    },
+    {
+      "identity": "backend/ai_engine/services/rag/retrieval/cascade.py::PY-DOC-001::RetrievalCascade.__init__",
+      "path": "backend/ai_engine/services/rag/retrieval/cascade.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "RetrievalCascade.__init__"
+    },
+    {
+      "identity": "backend/ai_engine/services/rag/retrieval/hybrid_retriever.py::PY-DOC-001::HybridRetriever.__init__",
+      "path": "backend/ai_engine/services/rag/retrieval/hybrid_retriever.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "HybridRetriever.__init__"
+    },
+    {
+      "identity": "backend/ai_engine/services/rag/retrieval/reranker.py::PY-DOC-001::TermSemanticReranker.__init__",
+      "path": "backend/ai_engine/services/rag/retrieval/reranker.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "TermSemanticReranker.__init__"
+    },
+    {
+      "identity": "backend/ai_engine/services/rag/retrieval/reranker.py::PY-DOC-001::CrossEncoderReranker.__init__",
+      "path": "backend/ai_engine/services/rag/retrieval/reranker.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "CrossEncoderReranker.__init__"
+    },
+    {
+      "identity": "backend/ai_engine/services/rag/retrieval/reranker.py::PY-DOC-001::CrossEncoderReranker._load_model",
+      "path": "backend/ai_engine/services/rag/retrieval/reranker.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "CrossEncoderReranker._load_model"
+    },
+    {
+      "identity": "backend/ai_engine/services/rag/vectorstore/bm25_store.py::PY-DOC-001::CodeTokenizer.__init__",
+      "path": "backend/ai_engine/services/rag/vectorstore/bm25_store.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "CodeTokenizer.__init__"
+    },
+    {
+      "identity": "backend/ai_engine/services/rag/vectorstore/bm25_store.py::PY-DOC-001::BM25Store.__init__",
+      "path": "backend/ai_engine/services/rag/vectorstore/bm25_store.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "BM25Store.__init__"
+    },
+    {
+      "identity": "backend/ai_engine/services/rag/vectorstore/chroma_store.py::PY-DOC-001::ChromaStore.__init__",
+      "path": "backend/ai_engine/services/rag/vectorstore/chroma_store.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "ChromaStore.__init__"
+    },
+    {
+      "identity": "backend/analytics/tests.py::PY-DOC-001::AnalyticsBaseTestCase.setUp",
+      "path": "backend/analytics/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "AnalyticsBaseTestCase.setUp"
+    },
+    {
+      "identity": "backend/analytics/tests.py::PY-DOC-001::SummaryAnalyticsTests.test_summary_returns_correct_aggregates",
+      "path": "backend/analytics/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "SummaryAnalyticsTests.test_summary_returns_correct_aggregates"
+    },
+    {
+      "identity": "backend/analytics/tests.py::PY-DOC-001::SummaryAnalyticsTests.test_summary_filter_7d_limits_records",
+      "path": "backend/analytics/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "SummaryAnalyticsTests.test_summary_filter_7d_limits_records"
+    },
+    {
+      "identity": "backend/analytics/tests.py::PY-DOC-001::TopTracksAndArtistsTests.test_top_tracks_ordering",
+      "path": "backend/analytics/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "TopTracksAndArtistsTests.test_top_tracks_ordering"
+    },
+    {
+      "identity": "backend/analytics/tests.py::PY-DOC-001::TopTracksAndArtistsTests.test_top_artists_ordering",
+      "path": "backend/analytics/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "TopTracksAndArtistsTests.test_top_artists_ordering"
+    },
+    {
+      "identity": "backend/analytics/tests.py::PY-DOC-001::RadarAndHeatmapTests.test_radar_features_normalized_bounds",
+      "path": "backend/analytics/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "RadarAndHeatmapTests.test_radar_features_normalized_bounds"
+    },
+    {
+      "identity": "backend/analytics/tests.py::PY-DOC-001::RadarAndHeatmapTests.test_heatmap_matrix_dimensions",
+      "path": "backend/analytics/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "RadarAndHeatmapTests.test_heatmap_matrix_dimensions"
+    },
+    {
+      "identity": "backend/analytics/tests.py::PY-DOC-001::RadarAndHeatmapTests.test_heatmap_month_calendar",
+      "path": "backend/analytics/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "RadarAndHeatmapTests.test_heatmap_month_calendar"
+    },
+    {
+      "identity": "backend/analytics/tests.py::PY-DOC-001::RadarAndHeatmapTests.test_heatmap_month_calendar_clamped_when_range_too_long",
+      "path": "backend/analytics/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "RadarAndHeatmapTests.test_heatmap_month_calendar_clamped_when_range_too_long"
+    },
+    {
+      "identity": "backend/analytics/tests.py::PY-DOC-001::RadarAndHeatmapTests.test_heatmap_year_calendar",
+      "path": "backend/analytics/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "RadarAndHeatmapTests.test_heatmap_year_calendar"
+    },
+    {
+      "identity": "backend/analytics/tests.py::PY-DOC-001::BarChartRaceTests.test_bar_chart_race_monotonicity",
+      "path": "backend/analytics/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "BarChartRaceTests.test_bar_chart_race_monotonicity"
+    },
+    {
+      "identity": "backend/analytics/tests.py::PY-DOC-001::CachingAndSecurityTests.test_unauthenticated_request_rejected",
+      "path": "backend/analytics/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "CachingAndSecurityTests.test_unauthenticated_request_rejected"
+    },
+    {
+      "identity": "backend/analytics/tests.py::PY-DOC-001::CachingAndSecurityTests.test_cache_fallback_resilience",
+      "path": "backend/analytics/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "CachingAndSecurityTests.test_cache_fallback_resilience"
+    },
+    {
+      "identity": "backend/analytics/tests.py::PY-DOC-001::CachingAndSecurityTests.test_cache_fallback_resilience.mock_compute",
+      "path": "backend/analytics/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "CachingAndSecurityTests.test_cache_fallback_resilience.mock_compute"
+    },
+    {
+      "identity": "backend/analytics/tests.py::PY-DOC-001::CachingAndSecurityTests.test_time_filters_bounds",
+      "path": "backend/analytics/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "CachingAndSecurityTests.test_time_filters_bounds"
+    },
+    {
+      "identity": "backend/analytics/tests.py::PY-DOC-001::CalendarPeriodsTests.test_calendar_periods_endpoint_week",
+      "path": "backend/analytics/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "CalendarPeriodsTests.test_calendar_periods_endpoint_week"
+    },
+    {
+      "identity": "backend/analytics/tests.py::PY-DOC-001::CalendarPeriodsTests.test_calendar_periods_endpoint_month",
+      "path": "backend/analytics/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "CalendarPeriodsTests.test_calendar_periods_endpoint_month"
+    },
+    {
+      "identity": "backend/analytics/tests.py::PY-DOC-001::CalendarPeriodsTests.test_calendar_periods_endpoint_year",
+      "path": "backend/analytics/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "CalendarPeriodsTests.test_calendar_periods_endpoint_year"
+    },
+    {
+      "identity": "backend/analytics/tests.py::PY-DOC-001::CalendarPeriodsTests.test_calendar_period_empty_summary",
+      "path": "backend/analytics/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "CalendarPeriodsTests.test_calendar_period_empty_summary"
+    },
+    {
+      "identity": "backend/analytics/tests.py::PY-DOC-001::CalendarPeriodsTests.test_calendar_periods_unauthenticated",
+      "path": "backend/analytics/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "CalendarPeriodsTests.test_calendar_periods_unauthenticated"
+    },
+    {
+      "identity": "backend/analytics/tests.py::PY-DOC-001::HybridGenreClassificationTests.test_hybrid_genre_classification_logic",
+      "path": "backend/analytics/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "HybridGenreClassificationTests.test_hybrid_genre_classification_logic"
+    },
+    {
+      "identity": "backend/analytics/tests.py::PY-DOC-001::HybridGenreClassificationTests.test_genre_distribution_api_endpoint",
+      "path": "backend/analytics/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "HybridGenreClassificationTests.test_genre_distribution_api_endpoint"
+    },
+    {
+      "identity": "backend/analytics/tests.py::PY-DOC-001::ArtistCSVClassificationTests.setUp",
+      "path": "backend/analytics/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "ArtistCSVClassificationTests.setUp"
+    },
+    {
+      "identity": "backend/analytics/tests.py::PY-DOC-001::ArtistCSVClassificationTests.tearDown",
+      "path": "backend/analytics/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "ArtistCSVClassificationTests.tearDown"
+    },
+    {
+      "identity": "backend/analytics/tests.py::PY-DOC-001::ArtistCSVClassificationTests.test_load_custom_artist_dataset_skips_new_notes",
+      "path": "backend/analytics/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "ArtistCSVClassificationTests.test_load_custom_artist_dataset_skips_new_notes"
+    },
+    {
+      "identity": "backend/analytics/tests.py::PY-DOC-001::ArtistCSVClassificationTests.test_register_unclassified_artists_batch_and_deduplication",
+      "path": "backend/analytics/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "ArtistCSVClassificationTests.test_register_unclassified_artists_batch_and_deduplication"
+    },
+    {
+      "identity": "backend/analytics/tests.py::PY-DOC-001::ArtistCSVClassificationTests.test_sync_missing_artists_command",
+      "path": "backend/analytics/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "ArtistCSVClassificationTests.test_sync_missing_artists_command"
+    },
+    {
+      "identity": "backend/analytics/tests.py::PY-DOC-001::Phase1AnalyticsCorrectnessTests.setUp",
+      "path": "backend/analytics/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "Phase1AnalyticsCorrectnessTests.setUp"
+    },
+    {
+      "identity": "backend/analytics/tests.py::PY-DOC-001::Phase1AnalyticsCorrectnessTests.tearDown",
+      "path": "backend/analytics/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "Phase1AnalyticsCorrectnessTests.tearDown"
+    },
+    {
+      "identity": "backend/analytics/tests.py::PY-DOC-001::Phase1AnalyticsCorrectnessTests.test_timezone_localdate_bounds",
+      "path": "backend/analytics/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "Phase1AnalyticsCorrectnessTests.test_timezone_localdate_bounds"
+    },
+    {
+      "identity": "backend/analytics/tests.py::PY-DOC-001::Phase1AnalyticsCorrectnessTests.test_adaptive_weekly_monthly_yearly_comparison_and_zero_baseline",
+      "path": "backend/analytics/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "Phase1AnalyticsCorrectnessTests.test_adaptive_weekly_monthly_yearly_comparison_and_zero_baseline"
+    },
+    {
+      "identity": "backend/analytics/tests.py::PY-DOC-001::Phase1AnalyticsCorrectnessTests.test_radar_preserves_zero_values_and_reports_provenance",
+      "path": "backend/analytics/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "Phase1AnalyticsCorrectnessTests.test_radar_preserves_zero_values_and_reports_provenance"
+    },
+    {
+      "identity": "backend/analytics/tests.py::PY-DOC-001::Phase1AnalyticsCorrectnessTests.test_genre_distribution_does_not_mutate_csv_on_read",
+      "path": "backend/analytics/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "Phase1AnalyticsCorrectnessTests.test_genre_distribution_does_not_mutate_csv_on_read"
+    },
+    {
+      "identity": "backend/analytics/tests.py::PY-DOC-001::Phase1AnalyticsCorrectnessTests.test_invalidate_user_cache_isolates_other_users_and_namespaces",
+      "path": "backend/analytics/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "Phase1AnalyticsCorrectnessTests.test_invalidate_user_cache_isolates_other_users_and_namespaces"
+    },
+    {
+      "identity": "backend/analytics/tests.py::PY-DOC-001::Phase1AnalyticsCorrectnessTests.test_listening_summary_distinguishes_total_plays_from_unique_tracks",
+      "path": "backend/analytics/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "Phase1AnalyticsCorrectnessTests.test_listening_summary_distinguishes_total_plays_from_unique_tracks"
+    },
+    {
+      "identity": "backend/analytics/tests.py::PY-DOC-001::Phase1AnalyticsCorrectnessTests.test_analytics_n_plus_one_query_budgets",
+      "path": "backend/analytics/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "Phase1AnalyticsCorrectnessTests.test_analytics_n_plus_one_query_budgets"
+    },
+    {
+      "identity": "backend/analytics/tests.py::PY-DOC-001::Phase1AnalyticsCorrectnessTests.test_calendar_periods_timezone_boundary_parity",
+      "path": "backend/analytics/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "Phase1AnalyticsCorrectnessTests.test_calendar_periods_timezone_boundary_parity"
+    },
+    {
+      "identity": "backend/analytics/tests.py::PY-DOC-001::Phase1AnalyticsCorrectnessTests.test_artist_set_matcher_preserves_genre_accuracy",
+      "path": "backend/analytics/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "Phase1AnalyticsCorrectnessTests.test_artist_set_matcher_preserves_genre_accuracy"
+    },
+    {
+      "identity": "backend/analytics/views.py::PY-DOC-001::SummaryAnalyticsView.get",
+      "path": "backend/analytics/views.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "SummaryAnalyticsView.get"
+    },
+    {
+      "identity": "backend/analytics/views.py::PY-DOC-001::SummaryAnalyticsView.get.compute",
+      "path": "backend/analytics/views.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "SummaryAnalyticsView.get.compute"
+    },
+    {
+      "identity": "backend/analytics/views.py::PY-DOC-001::TopTracksAnalyticsView.get",
+      "path": "backend/analytics/views.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "TopTracksAnalyticsView.get"
+    },
+    {
+      "identity": "backend/analytics/views.py::PY-DOC-001::TopTracksAnalyticsView.get.compute",
+      "path": "backend/analytics/views.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "TopTracksAnalyticsView.get.compute"
+    },
+    {
+      "identity": "backend/analytics/views.py::PY-DOC-001::TopArtistsAnalyticsView.get",
+      "path": "backend/analytics/views.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "TopArtistsAnalyticsView.get"
+    },
+    {
+      "identity": "backend/analytics/views.py::PY-DOC-001::TopArtistsAnalyticsView.get.compute",
+      "path": "backend/analytics/views.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "TopArtistsAnalyticsView.get.compute"
+    },
+    {
+      "identity": "backend/analytics/views.py::PY-DOC-001::RadarFeaturesAnalyticsView.get",
+      "path": "backend/analytics/views.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "RadarFeaturesAnalyticsView.get"
+    },
+    {
+      "identity": "backend/analytics/views.py::PY-DOC-001::RadarFeaturesAnalyticsView.get.compute",
+      "path": "backend/analytics/views.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "RadarFeaturesAnalyticsView.get.compute"
+    },
+    {
+      "identity": "backend/analytics/views.py::PY-DOC-001::HeatmapAnalyticsView.get",
+      "path": "backend/analytics/views.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "HeatmapAnalyticsView.get"
+    },
+    {
+      "identity": "backend/analytics/views.py::PY-DOC-001::HeatmapAnalyticsView.get.compute",
+      "path": "backend/analytics/views.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "HeatmapAnalyticsView.get.compute"
+    },
+    {
+      "identity": "backend/analytics/views.py::PY-DOC-001::BarChartRaceAnalyticsView.get",
+      "path": "backend/analytics/views.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "BarChartRaceAnalyticsView.get"
+    },
+    {
+      "identity": "backend/analytics/views.py::PY-DOC-001::BarChartRaceAnalyticsView.get.compute",
+      "path": "backend/analytics/views.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "BarChartRaceAnalyticsView.get.compute"
+    },
+    {
+      "identity": "backend/analytics/views.py::PY-DOC-001::GenreDistributionView.get",
+      "path": "backend/analytics/views.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "GenreDistributionView.get"
+    },
+    {
+      "identity": "backend/analytics/views.py::PY-DOC-001::GenreDistributionView.get.compute",
+      "path": "backend/analytics/views.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "GenreDistributionView.get.compute"
+    },
+    {
+      "identity": "backend/analytics/views.py::PY-DOC-001::CalendarPeriodsListView.get",
+      "path": "backend/analytics/views.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "CalendarPeriodsListView.get"
+    },
+    {
+      "identity": "backend/analytics/views.py::PY-DOC-001::TopAlbumsAnalyticsView.get",
+      "path": "backend/analytics/views.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "TopAlbumsAnalyticsView.get"
+    },
+    {
+      "identity": "backend/analytics/views.py::PY-DOC-001::TopAlbumsAnalyticsView.get.compute",
+      "path": "backend/analytics/views.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "TopAlbumsAnalyticsView.get.compute"
+    },
+    {
+      "identity": "backend/analytics/views.py::PY-DOC-001::WeeklyComparisonAnalyticsView.get",
+      "path": "backend/analytics/views.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "WeeklyComparisonAnalyticsView.get"
+    },
+    {
+      "identity": "backend/analytics/views.py::PY-DOC-001::WeeklyComparisonAnalyticsView.get.compute",
+      "path": "backend/analytics/views.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "WeeklyComparisonAnalyticsView.get.compute"
+    },
+    {
+      "identity": "backend/analytics/management/commands/sync_missing_artists_to_csv.py::PY-DOC-001::Command.handle",
+      "path": "backend/analytics/management/commands/sync_missing_artists_to_csv.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "Command.handle"
+    },
+    {
+      "identity": "backend/analytics/services/caching.py::PY-DOC-001::_version_cache_key",
+      "path": "backend/analytics/services/caching.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "_version_cache_key"
+    },
+    {
+      "identity": "backend/config/tests_e2e.py::PY-DOC-001::EndToEndSystemIntegrationTests.setUp",
+      "path": "backend/config/tests_e2e.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "EndToEndSystemIntegrationTests.setUp"
+    },
+    {
+      "identity": "backend/config/tests_fe_be_contract.py::PY-DOC-001::FrontendBackendContractTests.setUp",
+      "path": "backend/config/tests_fe_be_contract.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "FrontendBackendContractTests.setUp"
+    },
+    {
+      "identity": "backend/tracker/models.py::PY-DOC-001::Artist.__str__",
+      "path": "backend/tracker/models.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "Artist.__str__"
+    },
+    {
+      "identity": "backend/tracker/models.py::PY-DOC-001::Album.__str__",
+      "path": "backend/tracker/models.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "Album.__str__"
+    },
+    {
+      "identity": "backend/tracker/models.py::PY-DOC-001::Track.__str__",
+      "path": "backend/tracker/models.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "Track.__str__"
+    },
+    {
+      "identity": "backend/tracker/models.py::PY-DOC-001::ListeningHistory.__str__",
+      "path": "backend/tracker/models.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "ListeningHistory.__str__"
+    },
+    {
+      "identity": "backend/tracker/tests.py::PY-DOC-001::IngestionServiceTest.setUp",
+      "path": "backend/tracker/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "IngestionServiceTest.setUp"
+    },
+    {
+      "identity": "backend/tracker/tests.py::PY-DOC-001::IngestionServiceTest.test_parse_iso_datetime",
+      "path": "backend/tracker/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "IngestionServiceTest.test_parse_iso_datetime"
+    },
+    {
+      "identity": "backend/tracker/tests.py::PY-DOC-001::IngestionServiceTest.test_cursor_calculation",
+      "path": "backend/tracker/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "IngestionServiceTest.test_cursor_calculation"
+    },
+    {
+      "identity": "backend/tracker/tests.py::PY-DOC-001::IngestionServiceTest.test_ingest_payload_creates_entities",
+      "path": "backend/tracker/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "IngestionServiceTest.test_ingest_payload_creates_entities"
+    },
+    {
+      "identity": "backend/tracker/tests.py::PY-DOC-001::IngestionServiceTest.test_deduplication_two_tier",
+      "path": "backend/tracker/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "IngestionServiceTest.test_deduplication_two_tier"
+    },
+    {
+      "identity": "backend/tracker/tests.py::PY-DOC-001::IngestionServiceTest.test_database_unique_constraint_enforcement",
+      "path": "backend/tracker/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "IngestionServiceTest.test_database_unique_constraint_enforcement"
+    },
+    {
+      "identity": "backend/tracker/tests.py::PY-DOC-001::IngestionServiceTest.test_audio_features_sync",
+      "path": "backend/tracker/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "IngestionServiceTest.test_audio_features_sync"
+    },
+    {
+      "identity": "backend/tracker/tests.py::PY-DOC-001::IngestionServiceTest.test_sync_artist_images_from_spotify",
+      "path": "backend/tracker/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "IngestionServiceTest.test_sync_artist_images_from_spotify"
+    },
+    {
+      "identity": "backend/tracker/tests.py::PY-DOC-001::CeleryTasksTest.setUp",
+      "path": "backend/tracker/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "CeleryTasksTest.setUp"
+    },
+    {
+      "identity": "backend/tracker/tests.py::PY-DOC-001::CeleryTasksTest.test_scheduled_scrobble_dispatches_active_users_only",
+      "path": "backend/tracker/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "CeleryTasksTest.test_scheduled_scrobble_dispatches_active_users_only"
+    },
+    {
+      "identity": "backend/tracker/tests.py::PY-DOC-001::TrackerAPITest.setUp",
+      "path": "backend/tracker/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "TrackerAPITest.setUp"
+    },
+    {
+      "identity": "backend/tracker/tests.py::PY-DOC-001::TrackerAPITest.test_get_history_endpoint",
+      "path": "backend/tracker/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "TrackerAPITest.test_get_history_endpoint"
+    },
+    {
+      "identity": "backend/tracker/tests.py::PY-DOC-001::TrackerAPITest.test_get_status_endpoint",
+      "path": "backend/tracker/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "TrackerAPITest.test_get_status_endpoint"
+    },
+    {
+      "identity": "backend/tracker/tests.py::PY-DOC-001::AutoSyncCommandTest.setUp",
+      "path": "backend/tracker/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "AutoSyncCommandTest.setUp"
+    },
+    {
+      "identity": "backend/tracker/tests.py::PY-DOC-001::AutoSyncCommandTest.test_run_auto_sync_once",
+      "path": "backend/tracker/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "AutoSyncCommandTest.test_run_auto_sync_once"
+    },
+    {
+      "identity": "backend/tracker/tests.py::PY-DOC-001::Phase1TrackerReliabilityTests.setUp",
+      "path": "backend/tracker/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "Phase1TrackerReliabilityTests.setUp"
+    },
+    {
+      "identity": "backend/tracker/tests.py::PY-DOC-001::Phase1TrackerReliabilityTests.test_ingest_mixed_duplicate_and_new_counts_only_new",
+      "path": "backend/tracker/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "Phase1TrackerReliabilityTests.test_ingest_mixed_duplicate_and_new_counts_only_new"
+    },
+    {
+      "identity": "backend/tracker/tests.py::PY-DOC-001::Phase1TrackerReliabilityTests.test_track_features_source_in_serializer_and_spotify_sync",
+      "path": "backend/tracker/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "Phase1TrackerReliabilityTests.test_track_features_source_in_serializer_and_spotify_sync"
+    },
+    {
+      "identity": "backend/tracker/tests.py::PY-DOC-001::Phase1TrackerReliabilityTests.test_dsp_enrichment_sets_estimated_when_no_preview",
+      "path": "backend/tracker/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "Phase1TrackerReliabilityTests.test_dsp_enrichment_sets_estimated_when_no_preview"
+    },
+    {
+      "identity": "backend/tracker/tests.py::PY-DOC-001::Phase1TrackerReliabilityTests.test_enrich_existing_tracks_command_flags",
+      "path": "backend/tracker/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "Phase1TrackerReliabilityTests.test_enrich_existing_tracks_command_flags"
+    },
+    {
+      "identity": "backend/tracker/tests.py::PY-DOC-001::Phase1TrackerReliabilityTests.test_sync_pipeline_two_hour_gap_logs_without_nameerror",
+      "path": "backend/tracker/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "Phase1TrackerReliabilityTests.test_sync_pipeline_two_hour_gap_logs_without_nameerror"
+    },
+    {
+      "identity": "backend/tracker/tests.py::PY-DOC-001::ManualSyncErrorHandlingTest.setUp",
+      "path": "backend/tracker/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "ManualSyncErrorHandlingTest.setUp"
+    },
+    {
+      "identity": "backend/tracker/tests.py::PY-DOC-001::ManualSyncErrorHandlingTest.test_manual_sync_maps_timeout_and_upstream_and_auth_and_rate_limit",
+      "path": "backend/tracker/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "ManualSyncErrorHandlingTest.test_manual_sync_maps_timeout_and_upstream_and_auth_and_rate_limit"
+    },
+    {
+      "identity": "backend/tracker/tests.py::PY-DOC-001::ManualSyncErrorHandlingTest.test_fetch_recently_played_refreshes_once_on_401",
+      "path": "backend/tracker/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "ManualSyncErrorHandlingTest.test_fetch_recently_played_refreshes_once_on_401"
+    },
+    {
+      "identity": "backend/tracker/tests.py::PY-DOC-001::ManualSyncErrorHandlingTest.test_spotify_session_retry_policy",
+      "path": "backend/tracker/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "ManualSyncErrorHandlingTest.test_spotify_session_retry_policy"
+    },
+    {
+      "identity": "backend/tracker/views.py::PY-DOC-001::ManualSyncView.post",
+      "path": "backend/tracker/views.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "ManualSyncView.post"
+    },
+    {
+      "identity": "backend/tracker/views.py::PY-DOC-001::ListeningHistoryListView.get",
+      "path": "backend/tracker/views.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "ListeningHistoryListView.get"
+    },
+    {
+      "identity": "backend/tracker/views.py::PY-DOC-001::TrackerStatusView.get",
+      "path": "backend/tracker/views.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "TrackerStatusView.get"
+    },
+    {
+      "identity": "backend/tracker/management/commands/enrich_existing_tracks.py::PY-DOC-001::Command.add_arguments",
+      "path": "backend/tracker/management/commands/enrich_existing_tracks.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "Command.add_arguments"
+    },
+    {
+      "identity": "backend/tracker/management/commands/enrich_existing_tracks.py::PY-DOC-001::Command.handle",
+      "path": "backend/tracker/management/commands/enrich_existing_tracks.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "Command.handle"
+    },
+    {
+      "identity": "backend/tracker/management/commands/run_auto_sync.py::PY-DOC-001::Command.add_arguments",
+      "path": "backend/tracker/management/commands/run_auto_sync.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "Command.add_arguments"
+    },
+    {
+      "identity": "backend/tracker/management/commands/run_auto_sync.py::PY-DOC-001::Command.handle",
+      "path": "backend/tracker/management/commands/run_auto_sync.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "Command.handle"
+    },
+    {
+      "identity": "backend/tracker/management/commands/run_auto_sync.py::PY-DOC-001::Command.handle.handle_sigint",
+      "path": "backend/tracker/management/commands/run_auto_sync.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "Command.handle.handle_sigint"
+    },
+    {
+      "identity": "backend/tracker/management/commands/sync_spotify_artist_images.py::PY-DOC-001::Command.add_arguments",
+      "path": "backend/tracker/management/commands/sync_spotify_artist_images.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "Command.add_arguments"
+    },
+    {
+      "identity": "backend/tracker/management/commands/sync_spotify_artist_images.py::PY-DOC-001::Command.handle",
+      "path": "backend/tracker/management/commands/sync_spotify_artist_images.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "Command.handle"
+    },
+    {
+      "identity": "backend/users/authentication.py::PY-DOC-001::BearerOrTokenAuthentication.authenticate",
+      "path": "backend/users/authentication.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "BearerOrTokenAuthentication.authenticate"
+    },
+    {
+      "identity": "backend/users/middleware.py::PY-DOC-001::UserTimezoneMiddleware.__init__",
+      "path": "backend/users/middleware.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "UserTimezoneMiddleware.__init__"
+    },
+    {
+      "identity": "backend/users/middleware.py::PY-DOC-001::UserTimezoneMiddleware.__call__",
+      "path": "backend/users/middleware.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "UserTimezoneMiddleware.__call__"
+    },
+    {
+      "identity": "backend/users/models.py::PY-DOC-001::SpotifyProfile.__str__",
+      "path": "backend/users/models.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "SpotifyProfile.__str__"
+    },
+    {
+      "identity": "backend/users/serializers.py::PY-DOC-001::SpotifyProfileSerializer.get_is_spotify_connected",
+      "path": "backend/users/serializers.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "SpotifyProfileSerializer.get_is_spotify_connected"
+    },
+    {
+      "identity": "backend/users/tests.py::PY-DOC-001::EncryptionServiceTest.test_fernet_roundtrip",
+      "path": "backend/users/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "EncryptionServiceTest.test_fernet_roundtrip"
+    },
+    {
+      "identity": "backend/users/tests.py::PY-DOC-001::EncryptionServiceTest.test_empty_token",
+      "path": "backend/users/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "EncryptionServiceTest.test_empty_token"
+    },
+    {
+      "identity": "backend/users/tests.py::PY-DOC-001::SpotifyProfileModelTest.setUp",
+      "path": "backend/users/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "SpotifyProfileModelTest.setUp"
+    },
+    {
+      "identity": "backend/users/tests.py::PY-DOC-001::SpotifyProfileModelTest.test_token_getters_and_setters",
+      "path": "backend/users/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "SpotifyProfileModelTest.test_token_getters_and_setters"
+    },
+    {
+      "identity": "backend/users/tests.py::PY-DOC-001::SpotifyProfileModelTest.test_token_expiry_check",
+      "path": "backend/users/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "SpotifyProfileModelTest.test_token_expiry_check"
+    },
+    {
+      "identity": "backend/users/tests.py::PY-DOC-001::SpotifyAuthAPITest.setUp",
+      "path": "backend/users/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "SpotifyAuthAPITest.setUp"
+    },
+    {
+      "identity": "backend/users/tests.py::PY-DOC-001::SpotifyAuthAPITest.test_spotify_login_endpoint",
+      "path": "backend/users/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "SpotifyAuthAPITest.test_spotify_login_endpoint"
+    },
+    {
+      "identity": "backend/users/tests.py::PY-DOC-001::SpotifyAuthAPITest.test_current_user_unauthorized",
+      "path": "backend/users/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "SpotifyAuthAPITest.test_current_user_unauthorized"
+    },
+    {
+      "identity": "backend/users/tests.py::PY-DOC-001::SpotifyAuthAPITest.test_current_user_authorized_sanitized",
+      "path": "backend/users/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "SpotifyAuthAPITest.test_current_user_authorized_sanitized"
+    },
+    {
+      "identity": "backend/users/tests.py::PY-DOC-001::SpotifyAuthAPITest.test_serializer_fields",
+      "path": "backend/users/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "SpotifyAuthAPITest.test_serializer_fields"
+    },
+    {
+      "identity": "backend/users/tests.py::PY-DOC-001::UserTimezoneMiddlewareTest.setUp",
+      "path": "backend/users/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "UserTimezoneMiddlewareTest.setUp"
+    },
+    {
+      "identity": "backend/users/tests.py::PY-DOC-001::UserTimezoneMiddlewareTest.test_custom_valid_timezone_header",
+      "path": "backend/users/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "UserTimezoneMiddlewareTest.test_custom_valid_timezone_header"
+    },
+    {
+      "identity": "backend/users/tests.py::PY-DOC-001::UserTimezoneMiddlewareTest.test_vietnam_timezone_header",
+      "path": "backend/users/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "UserTimezoneMiddlewareTest.test_vietnam_timezone_header"
+    },
+    {
+      "identity": "backend/users/tests.py::PY-DOC-001::UserTimezoneMiddlewareTest.test_invalid_timezone_fallback",
+      "path": "backend/users/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "UserTimezoneMiddlewareTest.test_invalid_timezone_fallback"
+    },
+    {
+      "identity": "backend/users/tests.py::PY-DOC-001::Phase1AuthSecurityTests.setUp",
+      "path": "backend/users/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "Phase1AuthSecurityTests.setUp"
+    },
+    {
+      "identity": "backend/users/tests.py::PY-DOC-001::Phase1AuthSecurityTests._start_login_and_get_state",
+      "path": "backend/users/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "Phase1AuthSecurityTests._start_login_and_get_state"
+    },
+    {
+      "identity": "backend/users/tests.py::PY-DOC-001::Phase1AuthSecurityTests.test_callback_rejects_invalid_state",
+      "path": "backend/users/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "Phase1AuthSecurityTests.test_callback_rejects_invalid_state"
+    },
+    {
+      "identity": "backend/users/tests.py::PY-DOC-001::Phase1AuthSecurityTests.test_callback_me_failure_does_not_fallback_to_existing_user",
+      "path": "backend/users/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "Phase1AuthSecurityTests.test_callback_me_failure_does_not_fallback_to_existing_user"
+    },
+    {
+      "identity": "backend/users/tests.py::PY-DOC-001::Phase1AuthSecurityTests.test_exchange_code_one_time_flow_and_replay_rejected",
+      "path": "backend/users/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "Phase1AuthSecurityTests.test_exchange_code_one_time_flow_and_replay_rejected"
+    },
+    {
+      "identity": "backend/users/tests.py::PY-DOC-001::Phase1AuthSecurityTests.test_profile_serializer_exposes_is_staff_and_hides_tokens",
+      "path": "backend/users/tests.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "Phase1AuthSecurityTests.test_profile_serializer_exposes_is_staff_and_hides_tokens"
+    },
+    {
+      "identity": "backend/users/views.py::PY-DOC-001::SpotifyLoginView.get",
+      "path": "backend/users/views.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "SpotifyLoginView.get"
+    },
+    {
+      "identity": "backend/users/views.py::PY-DOC-001::SpotifyCallbackView.get",
+      "path": "backend/users/views.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "SpotifyCallbackView.get"
+    },
+    {
+      "identity": "backend/users/views.py::PY-DOC-001::SpotifyExchangeCodeView.post",
+      "path": "backend/users/views.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "SpotifyExchangeCodeView.post"
+    },
+    {
+      "identity": "backend/users/views.py::PY-DOC-001::CurrentUserView.get",
+      "path": "backend/users/views.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "CurrentUserView.get"
+    },
+    {
+      "identity": "backend/users/views.py::PY-DOC-001::LogoutView.post",
+      "path": "backend/users/views.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "LogoutView.post"
+    },
+    {
+      "identity": "backend/users/views.py::PY-DOC-001::DisconnectSpotifyView.post",
+      "path": "backend/users/views.py",
+      "rule_id": "PY-DOC-001",
+      "symbol": "DisconnectSpotifyView.post"
+    }
+  ]
+}

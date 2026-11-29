@@ -79,10 +79,11 @@ Music Analytics Dashboard là nền tảng web giúp người dùng tự động
    ```powershell
    pip install -r requirements.txt
    ```
+   *(Với môi trường phát triển/kiểm thử, cài thêm công cụ đo độ phủ và lint: `pip install -r requirements-dev.txt`.)*
 
 ### Bước 2: Cấu Hình Biến Môi Trường
 
-Tạo file `backend/.env` và điền các thông tin cấu hình cơ bản:
+Sao chép từ mẫu [backend/.env.example](backend/.env.example) sang `backend/.env` và điền thông tin cấu hình cơ bản (lưu ý `SPOTIFY_REDIRECT_URI` phải khớp chính xác giữa `backend/.env`, mặc định `http://127.0.0.1:8000/api/users/spotify/callback/` trong `backend/config/settings.py`, và cấu hình trên Spotify Developer Dashboard):
 
 ```env
 SECRET_KEY=django_insecure_development_key

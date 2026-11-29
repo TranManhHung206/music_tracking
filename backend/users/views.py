@@ -78,6 +78,16 @@ class SpotifyLoginView(APIView):
             )
 
 
+def _dispatch_initial_sync(user):
+    """Khởi chạy tác vụ đồng bộ lịch sử nghe nhạc ban đầu trên daemon thread."""
+    import threading
+    from tracker.services.ingestion import sync_user_recently_played_pipeline
+
+    thread = threading.Thread(target=sync_user_recently_played_pipeline, args=(user,), daemon=True)
+    thread.start()
+    return thread
+
+
 class SpotifyCallbackView(APIView):
     """Tiep nhan Auth Code tu Spotify, xac thuc state, doi token va cap one-time exchange_code."""
     permission_classes = [AllowAny]
@@ -164,9 +174,7 @@ class SpotifyCallbackView(APIView):
                 pass
 
             try:
-                import threading
-                from tracker.services.ingestion import sync_user_recently_played_pipeline
-                threading.Thread(target=sync_user_recently_played_pipeline, args=(user,), daemon=True).start()
+                _dispatch_initial_sync(user)
             except Exception as sync_err:
                 logger.warning("Background sync start warning: %s", sync_err)
 

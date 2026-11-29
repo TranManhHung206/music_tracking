@@ -35,6 +35,13 @@ staticfiles/
 *.log
 backend/ai_engine/data/
 *.pkl
+*.pem
+*.key
+.coverage
+.coverage.*
+htmlcov/
+frontend/coverage/
+artifacts/
 
 # ==========================================
 # 5. FRONTEND (REACT / NODE_MODULES / BUILD)
