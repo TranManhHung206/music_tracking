@@ -1,8 +1,10 @@
 """Kiểm thử hạ tầng cô lập mạng và vòng đời background thread (M1-NET & M1-THREAD)."""
 
+import io
 import socket
 import threading
 import time
+import unittest
 from unittest.mock import patch
 
 from django.contrib.auth.models import User
@@ -158,3 +160,56 @@ class BackgroundThreadLifecycleTests(TestCase):
         uninstall_network_guard()
         install_network_guard()
         self.assertTrue(is_network_guard_installed())
+
+    def test_post_test_audit_captures_late_outbound_attempt_during_thread_join(self):
+        """Chứng minh hậu kiểm test bắt được kết nối mạng muộn xảy ra trong lúc chờ thread nền."""
+        from config.test_runner import IsolatedTestResult
+
+        local_guard = BackgroundThreadLifecycleGuard(join_timeout_seconds=1.5)
+        local_result = IsolatedTestResult(
+            unittest.runner._WritelnDecorator(io.StringIO()),
+            descriptions=False,
+            verbosity=0,
+            thread_guard=local_guard,
+        )
+        consume_unexpected_attempts()
+        local_guard.install()
+        try:
+            def _late_outbound():
+                """Giả lập thread nền gọi mạng trái phép sau một khoảng trễ ngắn."""
+                time.sleep(0.06)
+                try:
+                    socket.create_connection(("late-bg.example", 443), timeout=1)
+                except UnexpectedOutboundNetworkError:
+                    pass
+
+            bg_thread = threading.Thread(target=_late_outbound, name="late-net-worker", daemon=True)
+            bg_thread.start()
+            local_result._audit_post_test(self)
+        finally:
+            local_guard.uninstall()
+            consume_unexpected_attempts()
+
+        self.assertEqual(len(local_result.failures), 1)
+        self.assertIn("late-bg.example", local_result.failures[0][1])
+
+    def test_final_suite_audit_catches_leftover_network_attempt(self):
+        """Chứng minh hậu kiểm cuối suite phát hiện kết nối mạng tồn đọng và làm fail result."""
+        from config.test_runner import IsolatedDiscoverRunner
+
+        runner = IsolatedDiscoverRunner(verbosity=0)
+        runner._thread_guard = BackgroundThreadLifecycleGuard(join_timeout_seconds=1.0)
+        suite_result = unittest.TestResult()
+        consume_unexpected_attempts()
+        try:
+            try:
+                socket.create_connection(("suite-late.example", 443), timeout=1)
+            except UnexpectedOutboundNetworkError:
+                pass
+            runner._finalize_suite_audit(suite_result)
+        finally:
+            consume_unexpected_attempts()
+
+        self.assertFalse(suite_result.wasSuccessful())
+        self.assertEqual(len(suite_result.failures), 1)
+        self.assertIn("suite-late.example", suite_result.failures[0][1])
