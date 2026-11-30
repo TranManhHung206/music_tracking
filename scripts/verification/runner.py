@@ -20,7 +20,7 @@ from scripts.verification.registry import (
 from scripts.verification.security_check import redact_secrets
 
 SCHEMA_VERSION = 1
-NON_PASSING_REQUIRED_STATUSES = {"failed", "error", "timeout", "skipped", "blocked", "not_run"}
+REQUIRED_PASS_STATUS = "passed"
 
 
 def resolve_python_executable(repo_root: Path, fallback_exe: Path | None = None) -> Path:
@@ -84,6 +84,19 @@ def _safe_text(raw: str | bytes | None) -> str:
     return raw
 
 
+def _prepare_expected_artifacts(
+    repo_root: Path, expected_artifacts: tuple[str, ...]
+) -> None:
+    """Tạo thư mục cha và xóa artifact cũ đúng phạm vi trước khi chạy check."""
+    resolved_root = repo_root.resolve()
+    for rel_artifact in expected_artifacts:
+        target = (resolved_root / rel_artifact).resolve(strict=False)
+        target.relative_to(resolved_root)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if target.is_file() or target.is_symlink():
+            target.unlink()
+
+
 def execute_check_spec(
     spec: CheckSpec,
     repo_root: Path,
@@ -109,9 +122,8 @@ def execute_check_spec(
     env = dict(os.environ if base_env is None else base_env)
     env.update(spec.env_overrides)
 
-    # Đảm bảo thư mục cha của artifact tồn tại trước khi chạy lệnh
-    for rel_artifact in spec.expected_artifacts:
-        (repo_root / rel_artifact).parent.mkdir(parents=True, exist_ok=True)
+    # Xóa sạch artifact cũ thuộc đúng check này để tránh false pass khi chạy lại
+    _prepare_expected_artifacts(repo_root, spec.expected_artifacts)
 
     commands = spec.commands(repo_root, python_exe)
     last_exit_code = 0
@@ -134,8 +146,8 @@ def execute_check_spec(
             )
             last_exit_code = proc.returncode
             combined_output = (proc.stdout + "\n" + proc.stderr).strip()
-            snippet = combined_output[-600:]
-            combined_tail = redact_secrets(snippet)
+            # Che bí mật trên toàn bộ output trước khi cắt 600 ký tự cuối
+            combined_tail = redact_secrets(combined_output)[-600:]
             diagnostic_sections.append(
                 f"[exit_code={proc.returncode}]\n--- STDOUT ---\n{proc.stdout}\n--- STDERR ---\n{proc.stderr}"
             )
@@ -153,7 +165,8 @@ def execute_check_spec(
                 }
         except subprocess.TimeoutExpired as exc:
             partial_out = (_safe_text(exc.stdout) + "\n" + _safe_text(exc.stderr)).strip()
-            partial_tail = redact_secrets(partial_out[-600:])
+            # Che bí mật trước khi cắt tail để không làm hở nửa chuỗi bí mật ở ranh giới
+            partial_tail = redact_secrets(partial_out)[-600:]
             diagnostic_sections.append(
                 f"[timeout after {spec.timeout_seconds}s]\n--- PARTIAL OUTPUT ---\n{partial_out}"
             )
@@ -227,7 +240,7 @@ def compute_aggregate_status(checks: list[dict[str, Any]], expected_ids: list[st
 
     for item in checks:
         st = item.get("status")
-        if item.get("required", True) and st in NON_PASSING_REQUIRED_STATUSES:
+        if item.get("required", True) and st != REQUIRED_PASS_STATUS:
             return "failed"
     return "passed"
 
