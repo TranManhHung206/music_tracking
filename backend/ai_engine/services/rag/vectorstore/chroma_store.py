@@ -22,7 +22,9 @@ class ChromaStore:
         persist_dir: str | None = None,
         collection_name: str | None = None,
         is_memory: bool = False,
+        embedding_function: Any | None = None,
     ):
+        """Khởi tạo ChromaStore với chế độ lưu trữ và hàm embedding tùy chọn."""
         config = get_rag_config()
         self.collection_name = collection_name or config.collection_name
 
@@ -32,8 +34,12 @@ class ChromaStore:
             dir_path = str(persist_dir or config.chroma_persist_dir)
             self.client = chromadb.PersistentClient(path=dir_path)
 
-        # Su dung local ONNX embedding mac dinh cua Chroma (0 token cost, offline)
-        self.embedding_fn = embedding_functions.DefaultEmbeddingFunction()
+        # Sử dụng local ONNX embedding mặc định ở production hoặc embedding truyền vào khi test
+        self.embedding_fn = (
+            embedding_function
+            if embedding_function is not None
+            else embedding_functions.DefaultEmbeddingFunction()
+        )
 
         self.collection = self.client.get_or_create_collection(
             name=self.collection_name,

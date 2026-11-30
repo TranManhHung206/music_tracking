@@ -637,6 +637,7 @@ class OpenAICompatibleLLMClientTests(DjangoTestCase):
         self.assertIn('"ok": true', msg.content)
 
     def test_all_four_ai_modules_use_openai_compatible_when_configured(self):
+        """Kiểm tra cả bốn module AI sử dụng provider openai_compatible khi được cấu hình."""
         from datetime import timedelta
         from unittest.mock import MagicMock, patch
         from django.contrib.auth.models import User
@@ -720,8 +721,19 @@ class OpenAICompatibleLLMClientTests(DjangoTestCase):
             self.assertEqual(facts_res["agent_meta"]["model_name"], "deepseek-v4.1")
             self.assertFalse(facts_res["agent_meta"]["is_fallback"])
 
-            # 3. Codebase / Website RAG _generate_answer
-            rag_svc = CodebaseRAGService()
+            # 3. Codebase / Website RAG _generate_answer (cô lập in-memory không đụng disk/ONNX cache)
+            from ai_engine.services.rag.vectorstore.bm25_store import BM25Store
+            from ai_engine.services.rag.vectorstore.chroma_store import ChromaStore
+            from ai_engine.tests_rag import DeterministicTestEmbeddingFunction
+
+            rag_svc = CodebaseRAGService(
+                chroma_store=ChromaStore(
+                    is_memory=True,
+                    collection_name="test_deepseek_rag_col",
+                    embedding_function=DeterministicTestEmbeddingFunction(),
+                ),
+                bm25_store=BM25Store(),
+            )
             with patch("ai_engine.services.llm_client.OpenAICompatibleClient._post_payload") as mock_post:
                 mock_post.return_value = MagicMock(
                     status_code=200,

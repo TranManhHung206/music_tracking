@@ -168,6 +168,65 @@ class VerifyRunnerNegativeTests(unittest.TestCase):
             )
             self.assertEqual(status_dup, "error")
 
+    def test_failure_diagnostic_log_preserves_full_output_and_keeps_tail(self):
+        """Lỗi vượt quá 600 ký tự vẫn giữ đủ full log theo run_id/check_id trong diagnostic_log."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            script = "print('HEADER_MARKER_' + 'X' * 2200 + '_TAIL_MARKER')"
+            catalog = {
+                "long-fail": CheckSpec(
+                    check_id="long-fail",
+                    required=True,
+                    commands=lambda _r, py: [[str(py), "-c", script + "; import sys; sys.exit(1)"]],
+                )
+            }
+            payload, code = run_profile("fast", root, only_checks=["long-fail"], catalog=catalog)
+            self.assertNotEqual(code, 0)
+            chk = payload["checks"][0]
+            self.assertEqual(chk["status"], "failed")
+            self.assertLessEqual(len(chk["output_tail"]), 600)
+            self.assertIn("_TAIL_MARKER", chk["output_tail"])
+            self.assertNotIn("HEADER_MARKER_", chk["output_tail"])
+
+            diag_rel = chk.get("diagnostic_log", "")
+            self.assertTrue(diag_rel.startswith(f"artifacts/verify/logs/{payload['run_id']}/long-fail.log"))
+            full_text = (root / diag_rel).read_text(encoding="utf-8")
+            self.assertIn("HEADER_MARKER_", full_text)
+            self.assertIn("_TAIL_MARKER", full_text)
+
+    def test_diagnostic_log_redacts_secrets_on_disk(self):
+        """Nhật ký chẩn đoán ghi ra đĩa khi check thất bại phải che toàn bộ bí mật."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            synth_ghp = "ghp_" + ("B" * 36)
+            synth_fernet = "FERNET_SECRET_KEY=" + '"' + ("Q" * 44) + '"'
+            emit_cmd = (
+                "import sys; "
+                f"print('Authorization: Bearer secret_bearer_9999 {synth_ghp}'); "
+                f"print({synth_fernet!r}, file=sys.stderr); "
+                "sys.exit(1)"
+            )
+            catalog = {
+                "leak-fail": CheckSpec(
+                    check_id="leak-fail",
+                    required=True,
+                    commands=lambda _r, py: [[str(py), "-c", emit_cmd]],
+                )
+            }
+            payload, code = run_profile("fast", root, only_checks=["leak-fail"], catalog=catalog)
+            self.assertNotEqual(code, 0)
+            chk = payload["checks"][0]
+            self.assertNotIn("B" * 20, chk["output_tail"])
+            self.assertNotIn("Q" * 20, chk["output_tail"])
+            self.assertNotIn("secret_bearer_9999", chk["output_tail"])
+            self.assertIn("***REDACTED***", chk["output_tail"])
+
+            diag_text = (root / chk["diagnostic_log"]).read_text(encoding="utf-8")
+            self.assertNotIn("B" * 20, diag_text)
+            self.assertNotIn("Q" * 20, diag_text)
+            self.assertNotIn("secret_bearer_9999", diag_text)
+            self.assertIn("***REDACTED***", diag_text)
+
 
 class FormatAndSecurityValidatorTests(unittest.TestCase):
     """Kiểm thử validator G-D05 (AST/tokenize/Unicode emoji) và quét bảo mật."""

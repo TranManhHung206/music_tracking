@@ -45,6 +45,7 @@ class HybridAssistantTestCase(TestCase):
     """Bo kiem thu Phase 4 cho endpoint /api/ai/assistant/query/ va session isolation."""
 
     def setUp(self):
+        """Khởi tạo dữ liệu lịch sử nghe nhạc cô lập theo User A/B và tuần ISO trước ổn định."""
         cache.clear()
         self.client = APIClient()
         self.user_a = User.objects.create_user(username="listener_a", password="pass_a_123")
@@ -111,10 +112,15 @@ class HybridAssistantTestCase(TestCase):
                 track=self.track_a,
                 played_at=now - timedelta(hours=i + 1),
             )
+        # Neo track_a2 vào thứ Năm tuần ISO trước (giờ địa phương) để ổn định mọi ngày trong tuần
+        local_now = timezone.localtime(now)
+        curr_mon_noon = local_now.replace(hour=12, minute=0, second=0, microsecond=0) - timedelta(
+            days=local_now.weekday()
+        )
         ListeningHistory.objects.create(
             user=self.user_a,
             track=self.track_a2,
-            played_at=now - timedelta(days=8),
+            played_at=curr_mon_noon - timedelta(days=4),
         )
         ListeningHistory.objects.create(
             user=self.user_b,

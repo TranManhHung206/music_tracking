@@ -62,13 +62,36 @@ def _git_metadata(repo_root: Path) -> tuple[str | None, bool | None]:
         return None, None
 
 
+def _write_diagnostic_log(
+    repo_root: Path, run_id: str, check_id: str, sections: list[str]
+) -> str:
+    """Lưu toàn bộ nhật ký chẩn đoán đã che giấu bí mật và trả về đường dẫn tương đối."""
+    safe_run = run_id or "adhoc"
+    rel_path = f"artifacts/verify/logs/{safe_run}/{check_id}.log"
+    abs_path = repo_root / rel_path
+    abs_path.parent.mkdir(parents=True, exist_ok=True)
+    body = redact_secrets("\n".join(sections).strip() + "\n")
+    abs_path.write_text(body, encoding="utf-8")
+    return rel_path
+
+
+def _safe_text(raw: str | bytes | None) -> str:
+    """Chuẩn hóa đầu ra stdout/stderr thành chuỗi UTF-8 an toàn."""
+    if raw is None:
+        return ""
+    if isinstance(raw, bytes):
+        return raw.decode("utf-8", errors="replace")
+    return raw
+
+
 def execute_check_spec(
     spec: CheckSpec,
     repo_root: Path,
     python_exe: Path,
     base_env: dict[str, str] | None = None,
+    run_id: str = "adhoc",
 ) -> dict[str, Any]:
-    """Thực thi một CheckSpec, xác minh artifact và trả về kết quả có cấu trúc."""
+    """Thực thi một CheckSpec, ghi nhật ký chẩn đoán và trả về kết quả có cấu trúc."""
     t0 = time.monotonic()
     if spec.skip_if is not None:
         skip_reason = spec.skip_if(repo_root)
@@ -93,8 +116,10 @@ def execute_check_spec(
     commands = spec.commands(repo_root, python_exe)
     last_exit_code = 0
     combined_tail = ""
+    diagnostic_sections: list[str] = []
 
-    for cmd in commands:
+    for idx, cmd in enumerate(commands, start=1):
+        diagnostic_sections.append(f"=== Command {idx}/{len(commands)} (cwd={cwd}) ===\n{' '.join(cmd)}")
         try:
             proc = subprocess.run(
                 cmd,
@@ -108,9 +133,14 @@ def execute_check_spec(
                 timeout=spec.timeout_seconds,
             )
             last_exit_code = proc.returncode
-            snippet = (proc.stdout + "\n" + proc.stderr).strip()[-600:]
+            combined_output = (proc.stdout + "\n" + proc.stderr).strip()
+            snippet = combined_output[-600:]
             combined_tail = redact_secrets(snippet)
+            diagnostic_sections.append(
+                f"[exit_code={proc.returncode}]\n--- STDOUT ---\n{proc.stdout}\n--- STDERR ---\n{proc.stderr}"
+            )
             if proc.returncode != 0:
+                diag_rel = _write_diagnostic_log(repo_root, run_id, spec.check_id, diagnostic_sections)
                 return {
                     "id": spec.check_id,
                     "required": spec.required,
@@ -119,8 +149,15 @@ def execute_check_spec(
                     "duration_ms": round((time.monotonic() - t0) * 1000, 2),
                     "reason": f"Command exited with code {proc.returncode}",
                     "output_tail": combined_tail,
+                    "diagnostic_log": diag_rel,
                 }
-        except subprocess.TimeoutExpired:
+        except subprocess.TimeoutExpired as exc:
+            partial_out = (_safe_text(exc.stdout) + "\n" + _safe_text(exc.stderr)).strip()
+            partial_tail = redact_secrets(partial_out[-600:])
+            diagnostic_sections.append(
+                f"[timeout after {spec.timeout_seconds}s]\n--- PARTIAL OUTPUT ---\n{partial_out}"
+            )
+            diag_rel = _write_diagnostic_log(repo_root, run_id, spec.check_id, diagnostic_sections)
             return {
                 "id": spec.check_id,
                 "required": spec.required,
@@ -128,17 +165,25 @@ def execute_check_spec(
                 "exit_code": None,
                 "duration_ms": round((time.monotonic() - t0) * 1000, 2),
                 "reason": f"Timed out after {spec.timeout_seconds}s",
+                "output_tail": partial_tail,
+                "diagnostic_log": diag_rel,
             }
         except (FileNotFoundError, OSError) as exc:
+            err_msg = redact_secrets(f"Execution error: {exc}")
+            diagnostic_sections.append(f"[os_error]\n{err_msg}")
+            diag_rel = _write_diagnostic_log(repo_root, run_id, spec.check_id, diagnostic_sections)
             return {
                 "id": spec.check_id,
                 "required": spec.required,
                 "status": "error",
                 "exit_code": None,
                 "duration_ms": round((time.monotonic() - t0) * 1000, 2),
-                "reason": redact_secrets(f"Execution error: {exc}"),
+                "reason": err_msg,
+                "output_tail": combined_tail,
+                "diagnostic_log": diag_rel,
             }
 
+    diag_rel = _write_diagnostic_log(repo_root, run_id, spec.check_id, diagnostic_sections)
     missing_artifacts = [
         rel
         for rel in spec.expected_artifacts
@@ -152,6 +197,8 @@ def execute_check_spec(
             "exit_code": last_exit_code,
             "duration_ms": round((time.monotonic() - t0) * 1000, 2),
             "reason": f"Missing or empty expected artifact(s): {', '.join(missing_artifacts)}",
+            "output_tail": combined_tail,
+            "diagnostic_log": diag_rel,
         }
 
     return {
@@ -162,6 +209,7 @@ def execute_check_spec(
         "duration_ms": round((time.monotonic() - t0) * 1000, 2),
         "reason": "ok",
         "output_tail": combined_tail,
+        "diagnostic_log": diag_rel,
     }
 
 
@@ -259,7 +307,12 @@ def run_profile(
 
     resolved_py = resolve_python_executable(repo_root, python_exe)
     results = [
-        execute_check_spec(active_catalog[cid], repo_root=repo_root, python_exe=resolved_py)
+        execute_check_spec(
+            active_catalog[cid],
+            repo_root=repo_root,
+            python_exe=resolved_py,
+            run_id=run_id,
+        )
         for cid in target_ids
     ]
     overall = compute_aggregate_status(results, target_ids)

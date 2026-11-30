@@ -36,11 +36,19 @@ logger = logging.getLogger(__name__)
 class CodebaseRAGService:
     """Service quan ly toan bo chu trinh RAG Codebase."""
 
-    def __init__(self):
+    def __init__(
+        self,
+        chroma_store: ChromaStore | None = None,
+        bm25_store: BM25Store | None = None,
+    ):
+        """Khởi tạo dịch vụ RAG với vector store và BM25 store mặc định hoặc truyền vào."""
         self.config = get_rag_config()
-        self.chroma_store = ChromaStore()
-        self.bm25_store = BM25Store()
-        self.bm25_store.load()
+        self.chroma_store = chroma_store if chroma_store is not None else ChromaStore()
+        if bm25_store is not None:
+            self.bm25_store = bm25_store
+        else:
+            self.bm25_store = BM25Store()
+            self.bm25_store.load()
 
         self.cascade = RetrievalCascade(self.chroma_store, self.bm25_store)
         self.prompt_builder = GroundingPromptBuilder()

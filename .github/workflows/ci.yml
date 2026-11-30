@@ -68,6 +68,7 @@ jobs:
           name: deterministic-verification-artifacts
           path: |
             artifacts/verify/ci-deterministic.json
+            artifacts/verify/logs/
             artifacts/coverage/backend-coverage.json
             frontend/coverage/coverage-summary.json
           if-no-files-found: warn

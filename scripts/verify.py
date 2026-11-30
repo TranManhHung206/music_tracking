@@ -68,6 +68,13 @@ def main(argv: list[str] | None = None) -> int:
                 f"  - {item['id']:26s} | {item['status']:8s} | {req_tag:8s} | "
                 f"exit={str(item.get('exit_code')):4s} | {item.get('duration_ms', 0):8.1f} ms | {item.get('reason', '')}"
             )
+            if item.get("required") and item.get("status") != "passed":
+                if item.get("diagnostic_log"):
+                    print(f"      diagnostic_log: {item['diagnostic_log']}")
+                if item.get("output_tail"):
+                    print("      output_tail:")
+                    for line in str(item["output_tail"]).splitlines():
+                        print(f"        {line}")
 
     return exit_code
 
