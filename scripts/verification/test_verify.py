@@ -227,6 +227,116 @@ class VerifyRunnerNegativeTests(unittest.TestCase):
             self.assertNotIn("secret_bearer_9999", diag_text)
             self.assertIn("***REDACTED***", diag_text)
 
+    def test_redaction_before_truncation_at_600_char_boundary(self):
+        """Bí mật nằm giao ranh giới 600 ký tự phải bị che trên JSON, console và log."""
+        import contextlib
+        import io
+        from unittest.mock import patch
+
+        synth_ghp = "ghp_" + ("M" * 40)
+        trailing = "P" * 570
+        # Tổng dài >600 sao cho phần 'ghp_' nằm ngoài 600 ký tự cuối nếu cắt trước khi che
+        fail_script = f"import sys; print('PREFIX_' + {synth_ghp!r} + ' ' + {trailing!r}); sys.exit(1)"
+        timeout_script = (
+            f"import sys, time; print('TIMEOUT_' + {synth_ghp!r} + ' ' + {trailing!r}, flush=True); time.sleep(2.0)"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            catalog = {
+                "boundary-fail": CheckSpec(
+                    check_id="boundary-fail",
+                    required=True,
+                    commands=lambda _r, py: [[str(py), "-c", fail_script]],
+                ),
+                "boundary-timeout": CheckSpec(
+                    check_id="boundary-timeout",
+                    required=True,
+                    timeout_seconds=0.3,
+                    commands=lambda _r, py: [[str(py), "-c", timeout_script]],
+                ),
+            }
+            payload, code = run_profile(
+                "fast",
+                root,
+                only_checks=["boundary-fail", "boundary-timeout"],
+                catalog=catalog,
+            )
+            self.assertNotEqual(code, 0)
+
+            out_json = root / "result.json"
+            write_result_artifact(payload, out_json)
+            saved_json = out_json.read_text(encoding="utf-8")
+            self.assertNotIn("M" * 10, saved_json)
+
+            for chk in payload["checks"]:
+                self.assertNotIn("M" * 10, chk["output_tail"])
+                self.assertIn("***REDACTED***", chk["output_tail"])
+                diag_text = (root / chk["diagnostic_log"]).read_text(encoding="utf-8")
+                self.assertNotIn("M" * 10, diag_text)
+                self.assertIn("***REDACTED***", diag_text)
+
+            # Kiểm tra console output của verify CLI cũng không rò rỉ mảnh bí mật
+            import scripts.verify as verify_cli
+
+            buf = io.StringIO()
+            with patch("scripts.verify.run_profile", return_value=(payload, code)), contextlib.redirect_stdout(buf):
+                ret = verify_cli.main(["--profile", "fast"])
+            console_out = buf.getvalue()
+            self.assertNotEqual(ret, 0)
+            self.assertNotIn("M" * 10, console_out)
+            self.assertIn("***REDACTED***", console_out)
+
+    def test_stale_artifact_from_previous_run_fails_and_preserves_siblings(self):
+        """Artifact cũ còn sót lại phải bị xóa trước khi chạy; exit 0 không tạo mới sẽ fail."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cov_dir = root / "artifacts" / "coverage"
+            cov_dir.mkdir(parents=True, exist_ok=True)
+            stale_file = cov_dir / "stale.json"
+            stale_file.write_text('{"stale": true}', encoding="utf-8")
+            sibling_file = cov_dir / "keep_me.txt"
+            sibling_file.write_text("unrelated", encoding="utf-8")
+
+            catalog = {
+                "no-new-artifact": CheckSpec(
+                    check_id="no-new-artifact",
+                    required=True,
+                    commands=lambda _r, py: [[str(py), "-c", "print('done')"]],
+                    expected_artifacts=("artifacts/coverage/stale.json",),
+                )
+            }
+            payload, code = run_profile("fast", root, only_checks=["no-new-artifact"], catalog=catalog)
+            self.assertNotEqual(code, 0)
+            self.assertEqual(payload["status"], "failed")
+            self.assertEqual(payload["checks"][0]["status"], "failed")
+            self.assertIn("Missing or empty expected artifact", payload["checks"][0]["reason"])
+            self.assertFalse(stale_file.exists())
+            self.assertTrue(sibling_file.is_file())
+            self.assertEqual(sibling_file.read_text(encoding="utf-8"), "unrelated")
+
+    def test_aggregate_status_rejects_missing_and_unknown_required_status(self):
+        """Mandatory check chỉ được chấp nhận khi status chính xác là passed."""
+        self.assertEqual(
+            compute_aggregate_status([{"id": "req", "required": True}], ["req"]),
+            "failed",
+        )
+        self.assertEqual(
+            compute_aggregate_status([{"id": "req", "required": True, "status": None}], ["req"]),
+            "failed",
+        )
+        self.assertEqual(
+            compute_aggregate_status([{"id": "req", "required": True, "status": "warning"}], ["req"]),
+            "failed",
+        )
+        self.assertEqual(
+            compute_aggregate_status([{"id": "req", "required": True, "status": "PASSED"}], ["req"]),
+            "failed",
+        )
+        self.assertEqual(
+            compute_aggregate_status([{"id": "req", "required": True, "status": "passed"}], ["req"]),
+            "passed",
+        )
+
 
 class FormatAndSecurityValidatorTests(unittest.TestCase):
     """Kiểm thử validator G-D05 (AST/tokenize/Unicode emoji) và quét bảo mật."""
