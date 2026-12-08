@@ -4,12 +4,12 @@ import sys
 import unittest
 from django.test.runner import DiscoverRunner
 
-from config.test_network_guard import (
+from .test_network_guard import (
     consume_unexpected_attempts,
     install_network_guard,
     uninstall_network_guard,
 )
-from config.test_thread_guard import (
+from .test_thread_guard import (
     BackgroundThreadLifecycleGuard,
     set_active_thread_guard,
 )
