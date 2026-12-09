@@ -31,6 +31,12 @@
    - Tên khóa chính thức trong code: `SECRET_KEY`, `FERNET_SECRET_KEY`, `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_REDIRECT_URI` (mặc định `http://127.0.0.1:8000/api/users/spotify/callback/`, phải khớp tuyệt đối host với Spotify Dashboard).
    - **Đa AI Provider:** `AI_PROVIDER` (`openai_compatible` | `groq` | `gemini`) cùng `AI_USER_COOLDOWN_SECONDS`, `LLM_TIMEOUT_SECONDS`. Deterministic test suite dùng [../../backend/config/settings_test.py](../../backend/config/settings_test.py) (`:memory:` SQLite, `LocMemCache`, khóa giả lập, không đòi LLM key thật).
    - Môi trường Frontend chỉ được phép đọc biến công khai tiền tố `VITE_*` (`VITE_API_URL`), tuyệt đối không chứa secret.
+3. **Chính sách bảo trì & an toàn phụ thuộc (`Dependency Maintenance Policy`):**
+   - **Ưu tiên theo rủi ro thực tế:** Xếp hạng ưu tiên dựa trên mức độ nghiêm trọng (`severity`), khả năng khai thác (`exploitability`), mức độ phơi bày (`exposure`) và ngữ cảnh thực thi (`execution context`); **không** mặc định `devDependencies` có rủi ro thấp hơn `runtime dependencies`.
+   - **Không auto-merge vô điều kiện:** Mọi PR cập nhật phụ thuộc (bao gồm Dependabot) phải được rà soát `package.json`/`package-lock.json` hoặc `requirements*.txt`, kiểm tra chồng chéo, và chạy kiểm định lại trên baseline `main` hiện hành trước khi hợp nhất; không dùng kết quả CI cũ làm bằng chứng duy nhất.
+   - **Plan-first cho nâng cấp Major / Breaking:** Nâng cấp major version hoặc thay đổi công cụ build, linter, runtime cốt lõi phải trình kế hoạch kèm đánh giá tương thích và chờ Project Owner phê duyệt trước khi triển khai.
+   - **Bằng chứng kiểm chứng theo hệ sinh thái:** Sử dụng công cụ kiểm toán advisory phù hợp với từng ecosystem (`npm ci`, `npm audit`, `npm audit --omit=dev` cho JavaScript; công cụ advisory audit tương ứng cho Python), kiểm tra tương thích nền tảng (bao gồm Windows khi thay đổi shell/build tooling), xác nhận không xảy ra downgrade ngoài dự kiến và chạy `scripts/verify.py --profile deterministic`. Tuyệt đối không dùng `npm audit fix --force`.
+   - **Quy tắc Dismiss / Defer:** Không tự ý bỏ qua cảnh báo bảo mật; mọi quyết định dismiss hoặc trì hoãn đều phải ghi rõ lý do kỹ thuật, bằng chứng đường dẫn phụ thuộc và đánh giá rủi ro tồn dư được Project Owner chấp thuận.
 
 ---
 
