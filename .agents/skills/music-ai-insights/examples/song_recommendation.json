@@ -1,0 +1,37 @@
+{
+  "seed_track": {
+    "id": "7ouMYWpwJ422jRcDASZB7P",
+    "name": "Knights of Cydonia",
+    "artist": "Muse",
+    "features": {
+      "danceability": 0.36,
+      "energy": 0.94,
+      "valence": 0.42,
+      "acousticness": 0.001,
+      "tempo_normalized": 0.53
+    }
+  },
+  "recommendations": [
+    {
+      "id": "2dpaYNE2svRfZ5vFLx895G",
+      "name": "Uprising",
+      "artist": "Muse",
+      "similarity_score": 0.965,
+      "match_reason": "Năng lượng dồn dập và nhịp guitar driving tương đồng"
+    },
+    {
+      "id": "1y42MYc09ekda9v5vFLx90",
+      "name": "Supermassive Black Hole",
+      "artist": "Muse",
+      "similarity_score": 0.932,
+      "match_reason": "Âm bass điện tử mạnh mẽ và tempo tương đồng"
+    },
+    {
+      "id": "5ghIJDgn6qdAmir97G8567",
+      "name": "Do I Wanna Know?",
+      "artist": "Arctic Monkeys",
+      "similarity_score": 0.884,
+      "match_reason": "Tone màu rock bí ẩn và độ dày của âm thanh"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "items": [
+    {
+      "track": {
+        "id": "7ouMYWpwJ422jRcDASZB7P",
+        "name": "Knights of Cydonia",
+        "duration_ms": 366093,
+        "album": {
+          "id": "0eFHYz8NmK75zSplL5qlAh",
+          "name": "Black Holes and Revelations",
+          "release_date": "2006-07-03",
+          "images": [
+            {
+              "url": "https://i.scdn.co/image/ab67616d0000b27329d479152b1b3658514cc679"
+            }
+          ]
+        },
+        "artists": [
+          {
+            "id": "12Chz98aZaoY30DY7bVTyQ",
+            "name": "Muse"
+          }
+        ]
+      },
+      "played_at": "2026-10-06T08:15:20.100Z",
+      "context": {
+        "type": "album"
+      }
+    },
+    {
+      "track": {
+        "id": "4cOdK2wGLETKBW3PvgPWqT",
+        "name": "Starboy",
+        "duration_ms": 230453,
+        "album": {
+          "id": "2ODvYTbtFPb12KpWStFuNd",
+          "name": "Starboy",
+          "release_date": "2016-11-25",
+          "images": [
+            {
+              "url": "https://i.scdn.co/image/ab67616d0000b2734718e2b124f79258be7bc452"
+            }
+          ]
+        },
+        "artists": [
+          {
+            "id": "1Xyo4u8uXC1ZmMpatF05PJ",
+            "name": "The Weeknd"
+          }
+        ]
+      },
+      "played_at": "2026-10-06T08:08:10.500Z",
+      "context": {
+        "type": "playlist"
+      }
+    }
+  ],
+  "cursors": {
+    "after": "1791274520100",
+    "before": "1791274090500"
+  }
+}

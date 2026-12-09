@@ -1,0 +1,11 @@
+{
+  "time_range": "30d",
+  "total_tracks_analyzed": 512,
+  "features": [
+    { "attribute": "valence", "score": 0.65, "description": "Tích cực, vui tươi" },
+    { "attribute": "energy", "score": 0.78, "description": "Sôi động, tràn đầy năng lượng" },
+    { "attribute": "danceability", "score": 0.72, "description": "Nhịp điệu bắt tai, dễ nhảy" },
+    { "attribute": "acousticness", "score": 0.31, "description": "Âm hưởng mộc mạc, ít âm thanh điện tử" },
+    { "attribute": "tempo_normalized", "score": 0.64, "description": "Tốc độ nhịp trung bình (khoảng 128 BPM)" }
+  ]
+}
