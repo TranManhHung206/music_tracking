@@ -1,6 +1,6 @@
 """
 Token Encryption Service
-Cung cap cac ham ma hoa va giai ma doi xung AES-256 (Fernet) cho Spotify tokens.
+Cung cap cac ham ma hoa va giai ma xac thuc Fernet (AES-128-CBC + HMAC-SHA256) cho Spotify tokens.
 """
 
 from cryptography.fernet import Fernet

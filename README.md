@@ -11,7 +11,7 @@ Music Analytics Dashboard là nền tảng web giúp người dùng tự động
 * Tự động thu thập và cập nhật lịch sử nghe nhạc mới nhất vào cơ sở dữ liệu mà không cần thao tác thủ công.
 * Hỗ trợ nút bấm đồng bộ tức thì và cơ chế tự động lấy tiếp các bài hát vừa nghe.
 * Cơ Chế Chống Trùng Lặp Lượt Nghe (Deduplication): Hệ thống đối chiếu chính xác thời điểm bạn nghe từng bài hát (mốc thời gian played_at), chỉ lưu lại những lượt nghe mới và tự động bỏ qua các bản ghi trùng lặp khi nghe lại nhiều lần.
-* Bảo Mật & Mã Hóa Token Spotify: Toàn bộ access token và refresh token của người dùng đều được mã hóa đối xứng AES-256 qua Fernet trước khi lưu vào cơ sở dữ liệu, đảm bảo bí mật tuyệt đối.
+* Bảo Mật & Mã Hóa Token Spotify: Toàn bộ access token và refresh token của người dùng đều được mã hóa xác thực bằng Fernet (AES-128-CBC kết hợp HMAC-SHA256, khóa 32 bytes) trước khi lưu vào cơ sở dữ liệu.
 
 ### 2. Bảng Điều Khiển Phân Tích Trực Quan
 * **Biểu Đồ Radar Đặc Tính Âm Thanh & Minh Bạch Nguồn Dữ Liệu:** Trích xuất trực tiếp từ sóng âm thanh 30 giây (DSP Engine) bằng thư viện `librosa` để đo đạc BPM thật, năng lượng RMS thật, độ mộc mạc và tâm trạng bài hát; hiển thị rõ tỷ lệ dữ liệu đo trực tiếp so với ước lượng ngay trên giao diện.
@@ -182,4 +182,13 @@ Hệ thống hỗ trợ các lệnh quản trị chạy ngầm giúp làm mới 
    ```powershell
    python backend/manage.py enrich_existing_tracks
    ```
+
+---
+
+## Tài Liệu Kỹ Thuật & Đóng Góp
+
+- Mục lục tài liệu hệ thống (`Engineering Handbook`): [docs/README.md](docs/README.md)
+- Kiến trúc tổng quan (`as-built`): [docs/architecture/SYSTEM_OVERVIEW.md](docs/architecture/SYSTEM_OVERVIEW.md)
+- Kiểm định ngoại tuyến (`scripts/verify.py`): [docs/runbooks/LOCAL_DEVELOPMENT.md](docs/runbooks/LOCAL_DEVELOPMENT.md)
+- Hướng dẫn đóng góp & chính sách bảo mật: [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md)
 

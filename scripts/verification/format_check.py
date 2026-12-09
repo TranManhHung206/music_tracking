@@ -53,7 +53,6 @@ EXCLUDED_DIRS = {
     "node_modules",
     ".git",
     "__pycache__",
-    ".agents",
     "owner_md",
     "dist",
     "coverage",
@@ -63,8 +62,15 @@ EXCLUDED_DIRS = {
     "migrations",
 }
 
-MANAGED_TEXT_SUFFIXES = {".py", ".ts", ".tsx", ".css", ".html", ".yml", ".yaml", ".toml"}
-MANAGED_ROOT_FILES = {"README.md", "pyproject.toml", "requirements.txt", "requirements-dev.txt"}
+MANAGED_TEXT_SUFFIXES = {".py", ".ts", ".tsx", ".css", ".html", ".yml", ".yaml", ".toml", ".md"}
+MANAGED_ROOT_FILES = {
+    "README.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "pyproject.toml",
+    "requirements.txt",
+    "requirements-dev.txt",
+}
 
 
 def discover_managed_files(repo_root: Path) -> list[Path]:
@@ -85,6 +91,8 @@ def discover_managed_files(repo_root: Path) -> list[Path]:
         repo_root / "frontend" / "src",
         repo_root / "frontend" / "tests",
         repo_root / ".github",
+        repo_root / "docs",
+        repo_root / ".agents",
     ]
     for base in scan_roots:
         if not base.exists():

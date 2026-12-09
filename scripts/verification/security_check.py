@@ -28,11 +28,16 @@ KNOWN_OPEN_ROUTE_FINDINGS: dict[str, str] = {
 
 SECRET_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("github_token", re.compile(r"""["']ghp_[a-zA-Z0-9]{20,}["']""")),
+    ("github_token_unquoted", re.compile(r"""(?<![a-zA-Z0-9_])ghp_[a-zA-Z0-9]{20,}""")),
     ("google_api_key", re.compile(r"""["']AIza[0-9A-Za-z\-_]{30,}["']""")),
+    ("google_api_key_unquoted", re.compile(r"""(?<![a-zA-Z0-9_])AIza[0-9A-Za-z\-_]{30,}""")),
     ("groq_api_key_literal", re.compile(r"""["']gsk_[a-zA-Z0-9]{20,}["']""")),
+    ("groq_api_key_unquoted", re.compile(r"""(?<![a-zA-Z0-9_])gsk_[a-zA-Z0-9]{20,}""")),
     ("openai_api_key_literal", re.compile(r"""["']sk-[a-zA-Z0-9\-_]{20,}["']""")),
+    ("openai_api_key_unquoted", re.compile(r"""(?<![a-zA-Z0-9_\-])sk-(?:proj-)?[a-zA-Z0-9]{24,}(?![a-zA-Z0-9\-])""")),
     ("spotify_client_secret_assign", re.compile(r"""SPOTIFY_CLIENT_SECRET\s*=\s*["'][a-zA-Z0-9]{16,}["']""")),
     ("fernet_secret_key_assign", re.compile(r"""FERNET_SECRET_KEY\s*=\s*["'][a-zA-Z0-9_\-=]{32,}["']""")),
+    ("fernet_secret_key_unquoted", re.compile(r"""FERNET_SECRET_KEY\s*=\s*[A-Za-z0-9+/_-]{43}=""")),
     ("groq_key_assign", re.compile(r"""GROQ_API_KEY\s*=\s*["'][a-zA-Z0-9_\-]{16,}["']""")),
     ("llm_key_assign", re.compile(r"""LLM_API_KEY\s*=\s*["'][a-zA-Z0-9_\-]{16,}["']""")),
 ]
@@ -94,8 +99,8 @@ def scan_hardcoded_secrets(repo_root: Path) -> dict[str, Any]:
         ".venv",
         "node_modules",
         ".git",
+        ".vscode",
         "__pycache__",
-        ".agents",
         "owner_md",
         "dist",
         "coverage",
@@ -106,7 +111,7 @@ def scan_hardcoded_secrets(repo_root: Path) -> dict[str, Any]:
     for root, dirs, files in os.walk(repo_root):
         dirs[:] = sorted([d for d in dirs if d not in excluded_dirs])
         for fname in sorted(files):
-            if not fname.endswith((".py", ".ts", ".tsx", ".json", ".yml", ".yaml")):
+            if not fname.endswith((".py", ".ts", ".tsx", ".json", ".yml", ".yaml", ".md", ".toml")):
                 continue
             if fname.endswith(".env") or fname == "package-lock.json":
                 continue
@@ -159,7 +164,7 @@ def check_token_sanitization_and_fernet(repo_root: Path) -> list[dict[str, Any]]
         "id": "fernet-encryption-roundtrip",
         "passed": fernet_ok,
         "detail": (
-            "AES-256 Fernet mã hóa/giải mã toàn vẹn với FERNET_SECRET_KEY."
+            "Fernet (AES-128-CBC + HMAC-SHA256) mã hóa/giải mã toàn vẹn với FERNET_SECRET_KEY."
             if fernet_ok
             else "Kiểm tra mã hóa/giải mã Fernet thất bại."
         ),

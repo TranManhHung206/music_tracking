@@ -1,0 +1,7 @@
+{
+  "access_token": "BQC6SAMPLE_ACCESS_TOKEN_4F8d2K9lmP...",
+  "token_type": "Bearer",
+  "scope": "user-read-recently-played user-top-read user-read-private user-read-email",
+  "expires_in": 3600,
+  "refresh_token": "AQBSAMPLE_REFRESH_TOKEN_892kLqP..."
+}

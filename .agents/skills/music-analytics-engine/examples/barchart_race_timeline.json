@@ -1,0 +1,25 @@
+{
+  "metric": "artists",
+  "timeline": [
+    {
+      "date": "2026-01",
+      "rankings": [
+        { "name": "Muse", "plays": 85, "cumulative_plays": 85 },
+        { "name": "The Weeknd", "plays": 70, "cumulative_plays": 70 },
+        { "name": "Coldplay", "plays": 55, "cumulative_plays": 55 },
+        { "name": "Dua Lipa", "plays": 40, "cumulative_plays": 40 },
+        { "name": "Arctic Monkeys", "plays": 35, "cumulative_plays": 35 }
+      ]
+    },
+    {
+      "date": "2026-02",
+      "rankings": [
+        { "name": "Muse", "plays": 90, "cumulative_plays": 175 },
+        { "name": "The Weeknd", "plays": 115, "cumulative_plays": 185 },
+        { "name": "Coldplay", "plays": 60, "cumulative_plays": 115 },
+        { "name": "Dua Lipa", "plays": 65, "cumulative_plays": 105 },
+        { "name": "Arctic Monkeys", "plays": 45, "cumulative_plays": 80 }
+      ]
+    }
+  ]
+}

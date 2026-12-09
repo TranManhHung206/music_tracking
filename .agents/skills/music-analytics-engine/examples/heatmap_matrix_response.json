@@ -1,0 +1,12 @@
+{
+  "time_range": "30d",
+  "max_density": 42,
+  "matrix": [
+    { "day_of_week": 1, "day_name": "Monday", "hour": 8, "count": 14 },
+    { "day_of_week": 1, "day_name": "Monday", "hour": 9, "count": 22 },
+    { "day_of_week": 1, "day_name": "Monday", "hour": 21, "count": 35 },
+    { "day_of_week": 5, "day_name": "Friday", "hour": 20, "count": 42 },
+    { "day_of_week": 6, "day_name": "Saturday", "hour": 15, "count": 38 },
+    { "day_of_week": 7, "day_name": "Sunday", "hour": 22, "count": 19 }
+  ]
+}
