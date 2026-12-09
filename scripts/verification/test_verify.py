@@ -403,16 +403,59 @@ class FormatAndSecurityValidatorTests(unittest.TestCase):
             self.assertGreaterEqual(res_fail["new_violations_count"], 1)
 
     def test_hardcoded_secret_scanner_detects_synthetic_fixture(self):
-        """Bộ quét bí mật phát hiện fixture giả lập nhưng không ghi giá trị bí mật vào kết quả."""
+        """Bộ quét bí mật phát hiện fixture giả lập ở code, docs và .agents mà không lộ giá trị."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             bad_py = root / "leak.py"
             synth_secret = "FERNET_SECRET_KEY=" + '"' + ("K" * 44) + '"'
             bad_py.write_text(synth_secret + "\n", encoding="utf-8")
+
+            docs_md = root / "docs" / "leak.md"
+            docs_md.parent.mkdir(parents=True, exist_ok=True)
+            synth_ghp = "ghp_" + ("N" * 36)
+            docs_md.write_text(f"Token sample: {synth_ghp}\n", encoding="utf-8")
+
+            agents_md = root / ".agents" / "leak.md"
+            agents_md.parent.mkdir(parents=True, exist_ok=True)
+            synth_gsk = "gsk_" + ("P" * 36)
+            agents_md.write_text(f"Provider key: {synth_gsk}\n", encoding="utf-8")
+
             res = scan_hardcoded_secrets(root)
             self.assertFalse(res["passed"])
+            finding_paths = {f["path"] for f in res["findings"]}
+            self.assertIn("leak.py", finding_paths)
+            self.assertIn("docs/leak.md", finding_paths)
+            self.assertIn(".agents/leak.md", finding_paths)
             serialized = json.dumps(res)
             self.assertNotIn("K" * 20, serialized)
+            self.assertNotIn("N" * 20, serialized)
+            self.assertNotIn("P" * 20, serialized)
+
+    def test_format_check_detects_emoji_in_docs_and_agents_markdown(self):
+        """Kiểm tra format gate phát hiện emoji mới trong docs/ và .agents/ khi chạy transition."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs").mkdir()
+            (root / ".agents").mkdir()
+            (root / "docs" / "ok.md").write_text("# Sạch sẽ\n\nTiếng Việt có dấu.\n", encoding="utf-8")
+            baseline_file = root / "baseline.json"
+            ok_res = run_format_check(
+                repo_root=root,
+                mode="transition",
+                baseline_path=baseline_file,
+                write_baseline=True,
+            )
+            self.assertTrue(ok_res["passed"])
+
+            emoji_char = chr(0x1F680)
+            (root / ".agents" / "bad.md").write_text(f"# Agent {emoji_char}\n", encoding="utf-8")
+            fail_res = run_format_check(
+                repo_root=root,
+                mode="transition",
+                baseline_path=baseline_file,
+            )
+            self.assertFalse(fail_res["passed"])
+            self.assertGreaterEqual(fail_res["new_violations_count"], 1)
 
 
 if __name__ == "__main__":
