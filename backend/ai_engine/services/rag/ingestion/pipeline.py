@@ -21,6 +21,7 @@ EXCLUDED_DIR_NAMES = {
     "build",
     "chroma_db",
     "data",
+    "docs",
     "owner_md",
     ".agents",
 }
@@ -49,48 +50,63 @@ class IngestionPipeline:
         self.doc_chunker = MarkdownDocChunker()
 
     def run(self) -> list[CodeChunk]:
-        """Thuc thi quet toan bo codebase va tra ve danh sach chunks."""
+        """Thực thi quét codebase dùng chung allowlist kiểm soát đường dẫn cho run() và chunk_single_file()."""
         all_chunks: list[CodeChunk] = []
 
-        # 1. Quet Backend Python files
+        # 1. Quét Backend Python files qua cùng source allowlist với chunk_single_file()
         backend_dir = self.workspace_root / "backend"
         if backend_dir.exists():
             for root, dirs, files in os.walk(backend_dir):
                 dirs[:] = [d for d in dirs if d not in EXCLUDED_DIR_NAMES]
                 for file_name in files:
                     file_path = Path(root) / file_name
-                    if file_path.suffix == ".py":
-                        rel_path = file_path.relative_to(self.workspace_root).as_posix()
-                        app_name = self._detect_app_name(rel_path)
-                        chunks = self.py_chunker.chunk_file(file_path, rel_path, app_name)
-                        all_chunks.extend(c for c in chunks if not self._is_sensitive_doc_chunk(c))
+                    all_chunks.extend(self.chunk_single_file(file_path))
 
-        # 2. Quet duy nhat tai lieu cong khai chinh thuc: README.md
+        # 2. Quét duy nhất tài liệu công khai gốc: README.md qua cùng source allowlist
         readme_path = self.workspace_root / "README.md"
         if readme_path.exists():
-            rel_path = readme_path.relative_to(self.workspace_root).as_posix()
-            chunks = self.doc_chunker.chunk_file(readme_path, rel_path)
-            all_chunks.extend(c for c in chunks if not self._is_sensitive_doc_chunk(c))
+            all_chunks.extend(self.chunk_single_file(readme_path))
 
         return all_chunks
 
+    def _is_allowed_source_file(self, file_path: Path) -> bool:
+        """Kiểm tra tệp (cả đường dẫn gốc và sau resolve) có thuộc allowlist hợp lệ trong workspace_root hay không."""
+        resolved_root = self.workspace_root.resolve()
+        try:
+            resolved_file = file_path.resolve()
+            resolved_rel = resolved_file.relative_to(resolved_root).as_posix()
+        except ValueError:
+            return False
+
+        # Chặn cả đường dẫn trước khi resolve nếu đi qua thư mục loại trừ
+        try:
+            raw_rel = file_path.relative_to(self.workspace_root).as_posix()
+            if any(part in EXCLUDED_DIR_NAMES for part in raw_rel.split("/")[:-1]):
+                return False
+        except ValueError:
+            pass
+
+        rel_parts = resolved_rel.split("/")
+        if any(part in EXCLUDED_DIR_NAMES for part in rel_parts[:-1]):
+            return False
+
+        if resolved_rel == "README.md":
+            return True
+        return resolved_rel.startswith("backend/") and resolved_file.suffix.lower() == ".py"
+
     def chunk_single_file(self, file_path: Path) -> list[CodeChunk]:
-        """Phan doan mot file don le."""
-        if not file_path.exists():
+        """Phân đoạn một tệp đơn lẻ tuân thủ đúng strict allowlist như run()."""
+        if not file_path.exists() or not self._is_allowed_source_file(file_path):
             return []
 
-        rel_path = file_path.relative_to(self.workspace_root).as_posix()
-        for excluded in EXCLUDED_DIR_NAMES:
-            if f"/{excluded}/" in f"/{rel_path}/" or rel_path.startswith(f"{excluded}/"):
-                return []
-
+        rel_path = file_path.resolve().relative_to(self.workspace_root.resolve()).as_posix()
         suffix = file_path.suffix.lower()
 
         if suffix == ".py":
             app_name = self._detect_app_name(rel_path)
             raw_chunks = self.py_chunker.chunk_file(file_path, rel_path, app_name)
             return [c for c in raw_chunks if not self._is_sensitive_doc_chunk(c)]
-        elif suffix in [".md", ".markdown"]:
+        if suffix in [".md", ".markdown"]:
             raw_chunks = self.doc_chunker.chunk_file(file_path, rel_path)
             return [c for c in raw_chunks if not self._is_sensitive_doc_chunk(c)]
 

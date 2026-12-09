@@ -457,3 +457,116 @@ class CodebaseRAGAPITestCase(TestCase):
             self.assertNotIn("your_fernet_256bit_key_base64", chunk.text)
             self.assertNotIn("GROUNDING_SYSTEM_PROMPT =", chunk.text)
             self.assertNotIn("MUSIC_GROUNDING_SYSTEM_PROMPT =", chunk.text)
+
+    def test_ingestion_pipeline_excludes_governance_docs_in_run_and_single_file(self):
+        """Kiểm chứng cả run() và chunk_single_file() tuân thủ strict allowlist, loại trừ docs/, .agents/, owner_md/ và root governance docs."""
+        from ai_engine.services.rag.ingestion.pipeline import IngestionPipeline
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            be_file = ws / "backend" / "users" / "sample_module.py"
+            be_file.parent.mkdir(parents=True, exist_ok=True)
+            be_file.write_text(
+                'def sample_helper():\n    """Hàm mẫu hợp lệ để kiểm thử ingestion."""\n    return True\n',
+                encoding="utf-8",
+            )
+            readme_file = ws / "README.md"
+            readme_file.write_text("# MusicTrack\n\nTài liệu giới thiệu công khai.\n", encoding="utf-8")
+
+            contributing_file = ws / "CONTRIBUTING.md"
+            contributing_file.write_text("# Contributing\n\nQuy trình đóng góp cho cộng tác viên.\n", encoding="utf-8")
+
+            security_file = ws / "SECURITY.md"
+            security_file.write_text("# Security Policy\n\nChính sách báo cáo sự cố.\n", encoding="utf-8")
+
+            docs_file = ws / "docs" / "standards" / "INTERNAL_NOTE.md"
+            docs_file.parent.mkdir(parents=True, exist_ok=True)
+            docs_file.write_text("# Governance Doc\n\nNội dung quản trị không được phép vào RAG.\n", encoding="utf-8")
+
+            agents_file = ws / ".agents" / "AGENTS.md"
+            agents_file.parent.mkdir(parents=True, exist_ok=True)
+            agents_file.write_text("# Agent Rules\n\nChỉ dẫn agent nội bộ.\n", encoding="utf-8")
+
+            owner_file = ws / "owner_md" / "private_notes.md"
+            owner_file.parent.mkdir(parents=True, exist_ok=True)
+            owner_file.write_text("# Owner Archive\n\nTài liệu riêng của Owner.\n", encoding="utf-8")
+
+            pipeline = IngestionPipeline(workspace_root=ws)
+            run_chunks = pipeline.run()
+            run_paths = {c.metadata.path for c in run_chunks}
+            self.assertIn("backend/users/sample_module.py", run_paths)
+            self.assertIn("README.md", run_paths)
+            self.assertNotIn("CONTRIBUTING.md", run_paths)
+            self.assertNotIn("SECURITY.md", run_paths)
+            self.assertFalse(any(p.startswith(("docs/", ".agents/", "owner_md/")) for p in run_paths))
+
+            self.assertGreater(len(pipeline.chunk_single_file(be_file)), 0)
+            self.assertGreater(len(pipeline.chunk_single_file(readme_file)), 0)
+            self.assertEqual(pipeline.chunk_single_file(contributing_file), [])
+            self.assertEqual(pipeline.chunk_single_file(security_file), [])
+            self.assertEqual(pipeline.chunk_single_file(docs_file), [])
+            self.assertEqual(pipeline.chunk_single_file(agents_file), [])
+            self.assertEqual(pipeline.chunk_single_file(owner_file), [])
+
+    def test_ingestion_pipeline_blocks_symlink_and_outside_escape_consistently(self):
+        """Kiểm chứng cả run() và chunk_single_file() đều chặn symlink hoặc đường dẫn resolve sang docs/ và ngoài workspace."""
+        import os
+        from unittest.mock import patch
+        from ai_engine.services.rag.ingestion.pipeline import IngestionPipeline
+
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as outside_tmp:
+            ws = Path(tmp)
+            be_valid = ws / "backend" / "users" / "valid_mod.py"
+            be_valid.parent.mkdir(parents=True, exist_ok=True)
+            be_valid.write_text(
+                'def valid_fn():\n    """Hàm hợp lệ."""\n    return 1\n',
+                encoding="utf-8",
+            )
+            docs_py = ws / "docs" / "secret_design.py"
+            docs_py.parent.mkdir(parents=True, exist_ok=True)
+            docs_py.write_text(
+                'def doc_fn():\n    """Không được phép vào RAG."""\n    return 0\n',
+                encoding="utf-8",
+            )
+            outside_py = Path(outside_tmp) / "outside_escape.py"
+            outside_py.write_text(
+                'def outside_fn():\n    """Ngoài workspace."""\n    return 0\n',
+                encoding="utf-8",
+            )
+
+            link_path = ws / "backend" / "users" / "linked_to_docs.py"
+            pipeline = IngestionPipeline(workspace_root=ws)
+
+            # Kiểm chứng file ngoài workspace bị từ chối nhất quán
+            self.assertEqual(pipeline.chunk_single_file(outside_py), [])
+
+            created_real_symlink = False
+            try:
+                os.symlink(docs_py, link_path)
+                created_real_symlink = True
+            except (OSError, NotImplementedError):
+                # Trên Windows không có quyền tạo symlink, tạo file thường và giả lập Path.resolve() trỏ sang docs_py
+                link_path.write_text(
+                    'def linked_fn():\n    """Fixture giả lập symlink."""\n    return 0\n',
+                    encoding="utf-8",
+                )
+
+            if created_real_symlink:
+                run_paths = {c.metadata.path for c in pipeline.run()}
+                self.assertIn("backend/users/valid_mod.py", run_paths)
+                self.assertFalse(any("secret_design.py" in p or "linked_to_docs.py" in p for p in run_paths))
+                self.assertEqual(pipeline.chunk_single_file(link_path), [])
+            else:
+                orig_resolve = Path.resolve
+
+                def fake_resolve(path_obj: Path, *args, **kwargs) -> Path:
+                    """Chuyển hướng resolve() của linked_to_docs.py sang docs_py trong fixture Windows."""
+                    if path_obj.name == "linked_to_docs.py":
+                        return orig_resolve(docs_py, *args, **kwargs)
+                    return orig_resolve(path_obj, *args, **kwargs)
+
+                with patch.object(Path, "resolve", fake_resolve):
+                    run_paths = {c.metadata.path for c in pipeline.run()}
+                    self.assertIn("backend/users/valid_mod.py", run_paths)
+                    self.assertFalse(any("secret_design.py" in p or "linked_to_docs.py" in p for p in run_paths))
+                    self.assertEqual(pipeline.chunk_single_file(link_path), [])
