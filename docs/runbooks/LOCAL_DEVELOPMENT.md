@@ -12,16 +12,15 @@
      ```powershell
      python -m venv .venv
      .\.venv\Scripts\Activate.ps1
-     pip install -r requirements.txt
-     pip install -r requirements-dev.txt
+     pip install -r requirements.txt -r requirements-dev.txt
      ```
    - Linux / macOS:
      ```bash
      python3 -m venv .venv
      source .venv/bin/activate
-     pip install -r requirements.txt
-     pip install -r requirements-dev.txt
+     pip install -r requirements.txt -r requirements-dev.txt
      ```
+   - *(Lưu ý: `requirements.txt` đã nhúng sẵn `-c requirements-security-constraints.txt`, nên lệnh cài đặt chuẩn trên tự động áp dụng toàn bộ ràng buộc bảo mật bắc cầu.)*
 2. **Cấu hình biến môi trường Backend:**
    - Sao chép [../../backend/.env.example](../../backend/.env.example) thành `backend/.env` và điền giá trị phát triển cục bộ của bạn (không bao giờ commit `backend/.env`).
    - Đảm bảo `SPOTIFY_REDIRECT_URI` (mặc định `http://127.0.0.1:8000/api/users/spotify/callback/`) khớp chính xác từng ký tự với Spotify Developer Dashboard.

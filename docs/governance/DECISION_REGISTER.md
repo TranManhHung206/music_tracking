@@ -26,6 +26,12 @@
 - **M2-DEC-02:** Mở rộng `scripts/verification/format_check.py`, `security_check.py` và regression tests để kiểm tra các tài liệu governance mới (`docs/` và curated `.agents/`), giữ `owner_md/` ngoài phạm vi quét.
 - **M2-DEC-03:** Bổ sung `"docs"` vào `EXCLUDED_DIR_NAMES` trong `IngestionPipeline` và test ranh giới RAG ingestion cho cả `run()` và `chunk_single_file()`.
 
+### 2.1 Quyết Định Bảo Trì Bảo Mật Phụ Thuộc (2026-12-10)
+
+- **DEP-DEC-01 (`cryptography>=50.0.2,<51.0.0`):** Phê duyệt nâng `cryptography` từ `49.0.0` lên nhánh `50.x` (`>=50.0.2,<51.0.0`) để xử lý `CVE-2026-69247` (`GHSA-g6cj-pr64-35w5`); cận trên `<51.0.0` là giới hạn phạm vi của đợt nâng cấp đã duyệt này, không phải giới hạn vĩnh viễn.
+- **DEP-DEC-02 (`chromadb==1.5.9` Residual Risk):** Tạm thời chấp nhận residual risk với trạng thái `open — temporarily accepted residual risk` cho `CVE-2026-45829`, `CVE-2026-45833`, `CVE-2026-45831`, `CVE-2026-45830` trong kiến trúc `local/dev only` dùng embedded `PersistentClient`/`EphemeralClient` (chi tiết hồ sơ và điều kiện kích hoạt đánh giá lại tại [RECONCILIATION_AND_TECH_DEBT.md](RECONCILIATION_AND_TECH_DEBT.md#L62); giữ `D02` `pending` cho `M3-S1.2`).
+- **DEP-DEC-03 (`requirements-security-constraints.txt`):** Duy trì tệp ràng buộc bảo mật phụ thuộc bắc cầu và nhúng trực tiếp `-c requirements-security-constraints.txt` vào `requirements.txt` cho đến khi triển khai chiến lược Python dependency reproducibility / lockfile tại `M6B`.
+
 ---
 
 ## 3. Quyết Định Stabilization Đang Chờ / Một Phần (`D01`–`D11`)
