@@ -1,0 +1,8 @@
+# Ràng buộc phiên bản tối thiểu an toàn cho các phụ thuộc bắc cầu Python (transitive security constraints).
+# Sử dụng kèm khi cài đặt: pip install -r requirements.txt -c requirements-security-constraints.txt
+certifi>=2026.10.19
+filelock>=4.3.0
+oauthlib>=4.0.1
+opentelemetry-api>=1.45.2
+pyasn1>=0.6.5,<0.7.0
+sqlparse>=0.6.0

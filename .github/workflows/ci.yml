@@ -34,6 +34,7 @@ jobs:
           cache-dependency-path: |
             requirements.txt
             requirements-dev.txt
+            requirements-security-constraints.txt
 
       - name: Install Python dependencies
         run: |
