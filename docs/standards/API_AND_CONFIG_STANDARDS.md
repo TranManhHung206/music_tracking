@@ -24,6 +24,7 @@
 1. **Tệp phụ thuộc chính thức (`G-D03`):**
    - Python runtime: `requirements.txt` (thư mục gốc).
    - Python dev/verification tools (`coverage`, `ruff`): `requirements-dev.txt`.
+   - Python transitive security constraints: `requirements-security-constraints.txt` (ràng buộc phiên bản tối thiểu an toàn cho phụ thuộc bắc cầu, được áp dụng tự động qua chỉ thị `-c requirements-security-constraints.txt` bên trong `requirements.txt`).
    - Frontend: `frontend/package.json` và `frontend/package-lock.json` (`npm ci`).
    - Không tự ý nâng cấp phiên bản hoặc thêm thư viện ngoài ticket được duyệt.
 2. **Mẫu biến môi trường & tách biệt `dev` / `test` / `prod`:**
