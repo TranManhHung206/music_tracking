@@ -4,13 +4,16 @@ import sys
 import unittest
 from django.test.runner import DiscoverRunner
 
+from .rag_test_isolation import RAGTestIsolation
 from .test_network_guard import (
     consume_unexpected_attempts,
     install_network_guard,
+    is_network_guard_installed,
     uninstall_network_guard,
 )
 from .test_thread_guard import (
     BackgroundThreadLifecycleGuard,
+    get_active_thread_guard,
     set_active_thread_guard,
 )
 
@@ -50,11 +53,21 @@ class IsolatedTestResult(unittest.TextTestResult):
         super().__init__(*args, **kwargs)
         self.thread_guard = thread_guard
 
+    def startTest(self, test) -> None:
+        """Cài fixture RAG mới trước setUp và mọi constructor trong từng test."""
+        super().startTest(test)
+        self._rag_guard = RAGTestIsolation()
+        self._rag_guard.__enter__()
+
     def _audit_post_test(self, test) -> None:
         """Đồng bộ thread nền trước rồi mới kiểm tra nỗ lực mạng muộn ngay sau mỗi test."""
         exceptions, unfinished = self.thread_guard.collect_failures()
         attempts = consume_unexpected_attempts()
         issues = _format_audit_issues(exceptions, unfinished, attempts)
+        rag_guard = getattr(self, "_rag_guard", None)
+        if rag_guard is not None and rag_guard.violations:
+            issues.append("Phát hiện truy cập RAG ngoài thư mục kiểm thử tạm")
+            rag_guard.violations.clear()
 
         if issues:
             msg = " | ".join(issues)
@@ -65,8 +78,15 @@ class IsolatedTestResult(unittest.TextTestResult):
 
     def stopTest(self, test) -> None:
         """Chạy kiểm tra hậu kiểm ngay trước khi kết thúc vòng đời một test case."""
-        self._audit_post_test(test)
-        super().stopTest(test)
+        try:
+            self._audit_post_test(test)
+        finally:
+            try:
+                self._rag_guard.__exit__(None, None, None)
+            except Exception:
+                self.addError(test, sys.exc_info())
+            finally:
+                super().stopTest(test)
 
 
 class IsolatedDiscoverRunner(DiscoverRunner):
@@ -90,6 +110,10 @@ class IsolatedDiscoverRunner(DiscoverRunner):
         exceptions, unfinished = self._thread_guard.collect_failures()
         attempts = consume_unexpected_attempts()
         issues = _format_audit_issues(exceptions, unfinished, attempts)
+        suite_rag = getattr(self, "_suite_rag_guard", None)
+        if suite_rag is not None and suite_rag.violations:
+            issues.append("Phát hiện truy cập RAG ngoài fixture ở cấp suite/class")
+            suite_rag.violations.clear()
         if not issues:
             return
         msg = " | ".join(issues)
@@ -103,16 +127,30 @@ class IsolatedDiscoverRunner(DiscoverRunner):
             result.addFailure(marker, sys.exc_info())
 
     def run_suite(self, suite, **kwargs):
-        """Bao bọc quá trình chạy suite trong network guard và thread lifecycle guard."""
+        """Đồng bộ thread trước RAG teardown, hậu kiểm lỗi trễ rồi khôi phục các guard."""
+        previous_thread_guard = get_active_thread_guard()
+        network_was_installed = is_network_guard_installed()
         self._thread_guard = BackgroundThreadLifecycleGuard(join_timeout_seconds=2.0)
         install_network_guard()
         self._thread_guard.install()
         set_active_thread_guard(self._thread_guard)
+        result = None
         try:
-            result = super().run_suite(suite, **kwargs)
+            try:
+                with RAGTestIsolation() as self._suite_rag_guard:
+                    result = super().run_suite(suite, **kwargs)
+                    self._finalize_suite_audit(result)
+            except Exception:
+                if result is None:
+                    raise
+                marker = unittest.FunctionTestCase(
+                    _final_suite_audit_marker, description="suite_rag_teardown"
+                )
+                result.addError(marker, sys.exc_info())
             self._finalize_suite_audit(result)
             return result
         finally:
             self._thread_guard.uninstall()
-            set_active_thread_guard(None)
-            uninstall_network_guard()
+            set_active_thread_guard(previous_thread_guard)
+            if not network_was_installed:
+                uninstall_network_guard()

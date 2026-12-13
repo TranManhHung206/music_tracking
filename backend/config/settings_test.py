@@ -1,6 +1,7 @@
 """Cấu hình Django cô lập tuyệt đối cho kiểm thử deterministic offline (M1-NET)."""
 
 import os
+from unittest.mock import patch
 from cryptography.fernet import Fernet
 
 # Thiết lập biến môi trường giả trước khi nạp settings.py để chặn đọc bí mật thật từ .env
@@ -23,7 +24,11 @@ os.environ["AI_MODEL_CUSTOM"] = ""
 os.environ["OPENAI_API_KEY"] = ""
 os.environ["OPENAI_BASE_URL"] = ""
 
-from config.settings import *  # noqa: E402, F403
+# Chặn đọc .env ngay tại biên thư viện, không phụ thuộc biến môi trường thủ công.
+with patch("dotenv.load_dotenv", return_value=False), patch("dotenv.main.DotEnv.dict", return_value={}):
+    from config.settings import *  # noqa: E402, F403
+    # Nạp trước Chroma khi dotenv bị chặn; SDK tạo settings ngay trong module imports.
+    import chromadb as _test_chromadb  # noqa: E402, F401
 
 CACHES = {
     "default": {
