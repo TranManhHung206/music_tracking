@@ -8,6 +8,8 @@ description: "Quy trình kiểm tra toàn diện (Debug & Quality Gate) cho hệ
 > **Trạng thái:** `active` — Đã hợp nhất qua `scripts/verify.py` (`M1-VERIFY`); wrapper `run_system_debug.py` ủy quyền trực tiếp cho canonical CLI.
 > **Lưu ý (`G-D03`, `G-D07`):**
 > - Các kiểm thử deterministic chạy **offline/mocked mặc định** với `config.settings_test`, không yêu cầu API key LLM trả phí thật.
+> - Test settings tự chặn dotenv; runner dùng `backend/config/rag_test_isolation.py` để inject RAG stores trước constructor, cô lập singletons theo suite/test và dọn clients/store tạm. Kiểm soát Python này không thay filesystem sandbox hoặc runtime authorization evidence. Không dùng DB/RAG thật của Owner làm fixture.
+> - Correction IR-F01–04: nested violations chuyển lên parent; mọi client được thử đóng, lỗi gốc/cleanup được giữ và state được restore. Join/audit tracked threads trước suite RAG teardown, kiểm lỗi trễ sau teardown; timeout là failure, không containment của arbitrary survivors. Test settings nạp Chroma dưới dotenv guard, test client settings dùng `_env_file=None`. Chỉ có evidence serial; không suy parallel hoặc native integration từ synthetic probes.
 > - Tên tệp phụ thuộc Python là `requirements.txt` (và `requirements-dev.txt`).
 
 Kỹ năng này chuẩn hóa quy trình chẩn đoán lỗi và kiểm định chất lượng cho toàn bộ hệ thống Music Analytics Dashboard.

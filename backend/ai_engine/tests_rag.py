@@ -3,14 +3,11 @@ Unit tests toan dien cho he thong RAG Codebase (Knowledge Harness).
 Kiem thu Ingestion AST, Idempotent Stores, Hybrid Search RRF k=60, Citation Validator va API Views.
 """
 
-import hashlib
-import math
 from pathlib import Path
 import tempfile
-from typing import Any
-from chromadb.api.types import Documents, EmbeddingFunction, Embeddings
 from chromadb.utils.embedding_functions import DefaultEmbeddingFunction, ONNXMiniLM_L6_V2
 from django.test import TestCase
+from config.rag_test_isolation import DeterministicTestEmbeddingFunction
 from django.contrib.auth import get_user_model
 from rest_framework.test import APIClient
 from rest_framework import status
@@ -35,57 +32,6 @@ from .services.rag.grounding.citation_validator import CitationValidator
 from .services.rag.tools.search_codebase import search_codebase, SEARCH_CODEBASE_TOOL_SPEC
 
 User = get_user_model()
-
-
-class DeterministicTestEmbeddingFunction(EmbeddingFunction[Documents]):
-    """Hàm embedding tất định không dùng mạng dành cho kiểm thử ChromaDB ngoại tuyến."""
-
-    def __init__(self, dim: int = 384) -> None:
-        """Khởi tạo bộ sinh vector băm SHA-256 với số chiều cố định."""
-        self.dim = dim
-
-    def __call__(self, input: Documents) -> Embeddings:
-        """Chuyển danh sách văn bản thành vector chuẩn hóa L2 hoàn toàn tất định."""
-        vectors: list[list[float]] = []
-        for doc in input:
-            text = (doc or "").lower()
-            tokens = [tok for tok in text.split() if tok]
-            features = list(tokens)
-            for i in range(max(0, len(text) - 2)):
-                gram = text[i : i + 3]
-                if gram.strip():
-                    features.append(gram)
-            if not features:
-                features = ["__empty__"]
-
-            vec = [0.0] * self.dim
-            for feat in features:
-                digest = hashlib.sha256(feat.encode("utf-8")).digest()
-                idx = int.from_bytes(digest[:4], "big") % self.dim
-                sign = 1.0 if (digest[4] & 1) == 0 else -1.0
-                vec[idx] += sign
-
-            norm = math.sqrt(sum(v * v for v in vec))
-            if norm > 0.0:
-                vec = [v / norm for v in vec]
-            else:
-                vec[0] = 1.0
-            vectors.append(vec)
-        return vectors
-
-    @staticmethod
-    def name() -> str:
-        """Trả về tên định danh chuẩn cho embedding test."""
-        return "deterministic_test_hash_v1"
-
-    def get_config(self) -> dict[str, Any]:
-        """Trả về cấu hình có thể tuần tự hóa của embedding test."""
-        return {"dim": self.dim}
-
-    @staticmethod
-    def build_from_config(config: dict[str, Any]) -> "DeterministicTestEmbeddingFunction":
-        """Khởi tạo lại embedding test từ từ điển cấu hình."""
-        return DeterministicTestEmbeddingFunction(dim=int(config.get("dim", 384)))
 
 
 class PythonASTChunkerTestCase(TestCase):

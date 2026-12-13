@@ -25,8 +25,8 @@
                        +-----------------------------+                                                          +-----------------------------+
 ```
 
-- **Frontend (`frontend/`):** React `19.2.7`, Vite `8.1.1`, TypeScript (`~6.0.2`, `tsconfig.app.json` chưa bật `strict: true` — chờ `M4-STRICT`), Tailwind CSS v4 (`@tailwindcss/vite` `4.3.3`), Axios `1.20.0`, Recharts `3.10.1`, `html2canvas-pro` `2.5.1`, `react-markdown` `10.1.0`.
-- **Backend (`backend/`):** Django `>=5.0,<6.0`, DRF `>=3.15.0`, `cryptography` (Fernet: AES-128-CBC + HMAC-SHA256), `celery`/`redis`/`django-celery-beat`, `scikit-learn`/`pandas`/`numpy`, `librosa`/`soundfile`/`av`, `chromadb>=1.5.0` + `rank-bm25>=0.2.2`, `groq`/`google-genai`.
+- **Frontend (`frontend/`):** Manifest sau PR #35 (`79e79e45`): React `^19.2.7`, Vite `^8.4.2`, TypeScript (`~6.0.2`, `tsconfig.app.json` chưa bật `strict: true` — chờ `M4-STRICT`), Tailwind CSS v4 (`@tailwindcss/vite` `^4.3.3`), Axios `^1.20.0`, Recharts `^3.10.1`, `html2canvas-pro` `^2.5.1`, `react-markdown` `^10.1.0`. Resolved versions theo `frontend/package-lock.json`.
+- **Backend (`backend/`):** Manifest sau PR #35: Django `>=5.2.17,<6.0`, DRF `>=3.18.2`, `cryptography>=50.0.2,<51.0.0` (Fernet: AES-128-CBC + HMAC-SHA256), `celery`/`redis`/`django-celery-beat`, `scikit-learn`/`pandas`/`numpy`, `librosa`/`soundfile`/`av`, `chromadb>=1.5.0` + `rank-bm25>=0.2.2`, `groq`/`google-genai`; `requirements.txt` tự nạp `requirements-security-constraints.txt`. Không thay đổi kiến trúc; [residual risk và audit reconciliation](../governance/RECONCILIATION_AND_TECH_DEBT.md#6-reconciliation-sau-merge-ngay-2026-12-13) vẫn cần theo dõi.
 - **Verification Infrastructure (`scripts/`):** Canonical CLI [../../scripts/verify.py](../../scripts/verify.py) (profiles `fast`, `deterministic`), [../../pyproject.toml](../../pyproject.toml) (`coverage.py` + `ruff`), [../../frontend/vitest.config.ts](../../frontend/vitest.config.ts), `.github/workflows/ci.yml`.
 
 ---
