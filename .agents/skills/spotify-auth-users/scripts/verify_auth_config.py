@@ -17,9 +17,6 @@ BACKEND_DIR = os.path.join(WORKSPACE_DIR, "backend")
 
 REQUIRED_SCOPES = {
     "user-read-recently-played",
-    "user-top-read",
-    "user-read-private",
-    "user-read-email"
 }
 
 def test_scope_completeness():

@@ -7,9 +7,9 @@ Music Analytics Dashboard là nền tảng web giúp người dùng tự động
 ## Tính Năng Nổi Bật
 
 ### 1. Đồng Bộ & Theo Dõi Lượt Nghe Tự Động
-* Đăng nhập an toàn trực tiếp bằng tài khoản Spotify thông qua giao thức OAuth 2.0.
-* Tự động thu thập và cập nhật lịch sử nghe nhạc mới nhất vào cơ sở dữ liệu mà không cần thao tác thủ công.
-* Hỗ trợ nút bấm đồng bộ tức thì và cơ chế tự động lấy tiếp các bài hát vừa nghe.
+* Đăng nhập bằng tài khoản Spotify qua OAuth 2.0 với quyền tối thiểu `user-read-recently-played`.
+* **Cờ chặn tạm thời (`SPOTIFY_CONTAINMENT_ENABLED`, mặc định bật):** Để giảm rủi ro, khi cờ bật (mặc định khi thiếu, rỗng hoặc gõ sai trong môi trường), hệ thống không gọi thêm dữ liệu nghe nhạc từ Spotify, không gọi Deezer/iTunes, không ghi đặc trưng âm thanh ước lượng và không ghi thêm nghệ sĩ vào CSV. Đăng nhập, đăng xuất, ngắt kết nối Spotify và xóa phiên trợ lý vẫn hoạt động. Chỉ đặt `SPOTIFY_CONTAINMENT_ENABLED=false` hoặc `0` mới tắt cờ.
+* Khi cờ chặn được tắt tường minh: hỗ trợ nút bấm đồng bộ tức thì và tác vụ nền lấy tiếp các bài hát vừa nghe (endpoint `/v1/audio-features` đã bị gỡ vĩnh viễn; luồng làm giàu dữ liệu dùng DSP preview/ước lượng).
 * Cơ Chế Chống Trùng Lặp Lượt Nghe (Deduplication): Hệ thống đối chiếu chính xác thời điểm bạn nghe từng bài hát (mốc thời gian played_at), chỉ lưu lại những lượt nghe mới và tự động bỏ qua các bản ghi trùng lặp khi nghe lại nhiều lần.
 * Bảo Mật & Mã Hóa Token Spotify: Toàn bộ access token và refresh token của người dùng đều được mã hóa xác thực bằng Fernet (AES-128-CBC kết hợp HMAC-SHA256, khóa 32 bytes) trước khi lưu vào cơ sở dữ liệu.
 
@@ -95,6 +95,8 @@ DATABASE_URL=sqlite:///db.sqlite3
 SPOTIFY_CLIENT_ID=your_spotify_client_id
 SPOTIFY_CLIENT_SECRET=your_spotify_client_secret
 SPOTIFY_REDIRECT_URI=http://localhost:8000/api/users/spotify/callback/
+# Co chan dong bo Spotify & lam giau du lieu (mac dinh bat; chi dat false hoac 0 de tat)
+SPOTIFY_CONTAINMENT_ENABLED=True
 
 # Cau hinh AI (Chon openai_compatible, groq hoac gemini)
 AI_PROVIDER=openai_compatible
@@ -147,7 +149,9 @@ python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().d
 
 ### Bước 5: Tự Động Cào Dữ Liệu Định Kỳ Chạy Ngầm (Tùy Chọn)
 
-Khi nghe nhạc liên tục qua đêm hoặc nhiều giờ, để tránh các bài hát bị trôi khỏi giới hạn 50 bài gần nhất của Spotify:
+Lưu ý: Khi cờ chặn `SPOTIFY_CONTAINMENT_ENABLED` đang bật (mặc định), lịch `CELERY_BEAT_SCHEDULE` rỗng, tác vụ Celery không chạy retry/dispatch và lệnh `run_auto_sync` sẽ in thông báo rồi thoát ngay mà không gọi mạng hay ghi DB.
+
+Khi cờ chặn được tắt tường minh để tránh các bài hát bị trôi khỏi giới hạn 50 bài gần nhất của Spotify:
 
 * **Cách 1 (Khuyên dùng trên Windows - Không cần cài Redis hay Celery):**
   Mở một terminal riêng và khởi chạy tiến trình Auto-Sync Daemon độc lập (chu kỳ mặc định 15 phút):
@@ -171,7 +175,7 @@ Khi nghe nhạc liên tục qua đêm hoặc nhiều giờ, để tránh các b�
 
 ### Bước 6: Các Lệnh Quản Trị & Đồng Bộ Dữ Liệu Chuyên Sâu
 
-Hệ thống hỗ trợ các lệnh quản trị chạy ngầm giúp làm mới hoặc nâng cấp dữ liệu:
+Các lệnh dưới đây cũng tự động thoát ngay khi `SPOTIFY_CONTAINMENT_ENABLED` đang bật (mặc định) và không ghi DB hay CSV:
 
 1. Đồng bộ ảnh chân dung đại diện chính chủ từ Spotify Web API theo mã định danh `spotify_id` riêng biệt của từng nghệ sĩ:
    ```powershell

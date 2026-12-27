@@ -32,6 +32,10 @@
 - **DEP-DEC-02 (`chromadb==1.5.9` Residual Risk):** Tạm thời chấp nhận residual risk với trạng thái `open — temporarily accepted residual risk` cho `CVE-2026-45829`, `CVE-2026-45833`, `CVE-2026-45831`, `CVE-2026-45830` trong kiến trúc `local/dev only` dùng embedded `PersistentClient`/`EphemeralClient` (chi tiết hồ sơ và điều kiện kích hoạt đánh giá lại tại [RECONCILIATION_AND_TECH_DEBT.md](RECONCILIATION_AND_TECH_DEBT.md#L62); giữ `D02` `pending` cho `M3-S1.2`).
 - **DEP-DEC-03 (`requirements-security-constraints.txt`):** Duy trì tệp ràng buộc bảo mật phụ thuộc bắc cầu và nhúng trực tiếp `-c requirements-security-constraints.txt` vào `requirements.txt` cho đến khi triển khai chiến lược Python dependency reproducibility / lockfile tại `M6B`.
 
+### 2.2 Quyết Định Biện Pháp Giảm Rủi Ro Đồng Bộ Spotify (2026-12-27)
+
+- **SPC-WP01a (Lát 1a — `approved`):** Project Owner phê duyệt triển khai cờ chặn mặc định bật `SPOTIFY_CONTAINMENT_ENABLED` (chỉ `false`/`0` mới tắt; đọc lúc chạy qua `backend/config/containment.py`) để tạm khóa đồng bộ Spotify, làm giàu Deezer/iTunes, ước lượng heuristic và ghi thêm nghệ sĩ vào CSV tại API/thread/Celery/CLI/tầng service trong khi giữ nguyên đăng nhập, đăng xuất, ngắt kết nối và xóa phiên. Đồng thời phê duyệt gỡ vĩnh viễn `/v1/audio-features`, cập nhật token refresh có điều kiện (chấp nhận giới hạn không thêm cột generation), dừng ngay không retry/sleep khi gặp HTTP 429 `QUOTA_EXCEEDED`, thu gọn `REQUIRED_SCOPES` còn `user-read-recently-played`, đặt `User-Agent: MusicTrack/1.0` và bỏ `response.text` khỏi lỗi/log OAuth. Đây là biện pháp giảm rủi ro; tiến độ dự án giữ nguyên `24/81`, `M3` `0/17`, `M3-ENV` chưa accepted và `D01`–`D11` giữ nguyên trạng thái.
+
 ---
 
 ## 3. Quyết Định Stabilization Đang Chờ / Một Phần (`D01`–`D11`)

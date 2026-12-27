@@ -10,10 +10,20 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 
+from config.containment import (
+    SPOTIFY_CONTAINMENT_CODE,
+    SPOTIFY_CONTAINMENT_MESSAGE,
+    SpotifyContainmentError,
+    is_spotify_containment_enabled,
+)
 from users.services.spotify_auth import SpotifyAuthError
 from .models import ListeningHistory
 from .serializers import ListeningHistorySerializer
-from .services.ingestion import SpotifyUpstreamError, sync_user_recently_played_pipeline
+from .services.ingestion import (
+    SpotifyQuotaExceededError,
+    SpotifyUpstreamError,
+    sync_user_recently_played_pipeline,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -23,9 +33,32 @@ class ManualSyncView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
+        """Kích hoạt đồng bộ thủ công, trả HTTP 503 khi cờ chặn bật hoặc 429 khi hết quota."""
+        if is_spotify_containment_enabled():
+            return Response(
+                {
+                    "error": SPOTIFY_CONTAINMENT_MESSAGE,
+                    "code": SPOTIFY_CONTAINMENT_CODE,
+                },
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
         try:
             result = sync_user_recently_played_pipeline(request.user)
             return Response(result, status=status.HTTP_200_OK)
+        except SpotifyContainmentError as e:
+            return Response(
+                {"error": str(e), "code": SPOTIFY_CONTAINMENT_CODE},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+        except SpotifyQuotaExceededError:
+            logger.warning("Spotify sync quota exceeded cho user_id=%s", request.user.id)
+            return Response(
+                {
+                    "error": "Ứng dụng đã chạm hạn mức gọi API Spotify (Quota Exceeded). Vui lòng thử lại sau.",
+                    "code": SpotifyQuotaExceededError.code,
+                },
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
         except SpotifyAuthError as e:
             logger.warning("Spotify auth error khi sync user_id=%s", request.user.id)
             return Response({"error": str(e)}, status=status.HTTP_401_UNAUTHORIZED)

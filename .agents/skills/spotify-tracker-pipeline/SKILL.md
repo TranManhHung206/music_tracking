@@ -5,8 +5,8 @@ description: "Xây dựng Data Pipeline thu thập lịch sử nghe nhạc Spoti
 
 # Spotify Tracker Pipeline Skill
 
-> **Trạng thái:** `stale` — Một số đặc tả/ví dụ cũ chưa bao gồm các thành phần hiện có; bắt buộc kiểm tra mã nguồn thực tế (`backend/tracker/`) trước khi áp dụng. Sẽ đồng bộ đầy đủ tại `M3`.
-> **Lưu ý thực tế:** Mã nguồn hiện có thêm `backend/tracker/services/audio_dsp.py`, trường `Track.features_source` (provenance), các lệnh quản trị (`run_auto_sync`, `enrich_existing_tracks`, `sync_spotify_artist_images`) và bounded retries cho HTTP upstream.
+> **Trạng thái:** `stale` — Một số đặc tả/ví dụ cũ chưa bao gồm các thành phần hiện có; bắt buộc kiểm tra mã nguồn thực tế (`backend/tracker/`, `backend/config/containment.py`) trước khi áp dụng. Sẽ đồng bộ đầy đủ tại `M3`.
+> **Lưu ý thực tế:** Cờ `SPOTIFY_CONTAINMENT_ENABLED` mặc định bật để khóa đồng bộ Spotify, làm giàu Deezer/iTunes, ước lượng heuristic, lịch `CELERY_BEAT_SCHEDULE` và các lệnh quản trị (`run_auto_sync`, `enrich_existing_tracks`, `sync_spotify_artist_images`). Endpoint `/v1/audio-features` đã bị gỡ vĩnh viễn. HTTP 429 có `QUOTA_EXCEEDED` ném `SpotifyQuotaExceededError` và dừng ngay không retry/sleep.
 
 Kỹ năng này chuẩn hóa quy trình xây dựng Data Ingestion Pipeline cho ứng dụng `backend/tracker`, thu thập lịch sử bài hát người dùng nghe từ Spotify Web API, loại bỏ trùng lặp và lưu trữ vào Database.
 

@@ -284,7 +284,12 @@ def ensure_custom_artists_loaded():
 ensure_custom_artists_loaded()
 
 def register_unclassified_artists_batch(artist_names) -> int:
-    """Tu dong ghi nhan cac nghe si chua co trong CSV voi gia tri mac dinh 0 va note la New."""
+    """Ghi nhận nghệ sĩ chưa có trong CSV; trả 0 ngay khi cờ chặn đang bật."""
+    from config.containment import is_spotify_containment_enabled
+
+    if is_spotify_containment_enabled():
+        return 0
+
     global _LAST_CSV_MTIME
     ensure_custom_artists_loaded()
 

@@ -248,3 +248,290 @@ class Phase1AuthSecurityTests(TestCase):
         self.assertNotIn("encrypted_access_token", data)
         self.assertNotIn("encrypted_refresh_token", data)
 
+
+class SpotifyContainmentUsersTests(TestCase):
+    """Kiểm thử cờ chặn sync, conditional refresh token, scope và ẩn body lỗi OAuth."""
+
+    def setUp(self):
+        """Khởi tạo người dùng và hồ sơ Spotify mẫu cho các bài test users."""
+        from django.core.cache import cache
+
+        cache.clear()
+        self.client = APIClient()
+        self.user = User.objects.create_user(username="contain_user", password="pw")
+        self.profile = SpotifyProfile.objects.create(
+            user=self.user,
+            spotify_id="sp_contain_user",
+            display_name="Contain User",
+            email="old@example.com",
+            country="VN",
+            encrypted_access_token=encrypt_token("old_acc"),
+            encrypted_refresh_token=encrypt_token("old_ref"),
+            token_expires_at=timezone.now() - timedelta(minutes=5),
+            is_sync_active=True,
+        )
+
+    def test_t9_disconnect_during_refresh_does_not_overwrite_tokens(self):
+        """Xác nhận disconnect trong lúc refresh đang chạy không bị ghi đè token trở lại DB."""
+        from unittest.mock import MagicMock, patch
+        from .services.spotify_auth import SpotifyAuthError, refresh_spotify_tokens
+
+        def _fake_refresh_with_disconnect(*args, **kwargs):
+            """Giả lập ngắt kết nối Spotify trong DB ngay khi yêu cầu refresh đang bay."""
+            SpotifyProfile.objects.filter(pk=self.profile.pk).update(
+                is_sync_active=False,
+                encrypted_access_token="",
+                encrypted_refresh_token="",
+            )
+            resp = MagicMock(status_code=200, headers={})
+            resp.json.return_value = {
+                "access_token": "rejected_new_acc",
+                "refresh_token": "rejected_new_ref",
+                "expires_in": 3600,
+            }
+            return resp
+
+        with patch("requests.sessions.Session.request", side_effect=_fake_refresh_with_disconnect):
+            with self.assertRaises(SpotifyAuthError):
+                refresh_spotify_tokens(self.profile)
+
+        db_profile = SpotifyProfile.objects.get(pk=self.profile.pk)
+        self.assertFalse(db_profile.is_sync_active)
+        self.assertEqual(db_profile.encrypted_access_token, "")
+        self.assertEqual(db_profile.encrypted_refresh_token, "")
+        self.assertNotEqual(self.profile.get_access_token(), "rejected_new_acc")
+        self.assertNotEqual(self.profile.get_refresh_token(), "rejected_new_ref")
+
+    def test_t3_oauth_callback_succeeds_without_spawning_thread(self):
+        """Xác nhận callback OAuth vẫn thành công và không tạo thread khi cờ chặn bật."""
+        from unittest.mock import MagicMock, patch
+        from urllib.parse import parse_qs, urlparse
+        from django.test import override_settings
+        from .views import _dispatch_initial_sync
+
+        with override_settings(SPOTIFY_CONTAINMENT_ENABLED=True):
+            login_resp = self.client.get("/api/users/spotify/login/")
+            state = parse_qs(urlparse(login_resp.json()["auth_url"]).query)["state"][0]
+
+            mock_token = MagicMock(status_code=200, headers={})
+            mock_token.json.return_value = {
+                "access_token": "t3_acc",
+                "refresh_token": "t3_ref",
+                "expires_in": 3600,
+            }
+            mock_me = MagicMock(status_code=200, headers={})
+            mock_me.json.return_value = {"id": "sp_contain_user", "display_name": "Contain User"}
+
+            def _fake_http(method, url, *args, **kwargs):
+                """Giả lập phản hồi /api/token và /v1/me cho callback T3."""
+                if "api/token" in url:
+                    return mock_token
+                return mock_me
+
+            with patch("requests.sessions.Session.request", side_effect=_fake_http), patch(
+                "threading.Thread"
+            ) as mock_thread:
+                cb_resp = self.client.get(
+                    f"/api/users/spotify/callback/?code=good_code&state={state}",
+                    HTTP_ACCEPT="text/html",
+                )
+                direct_res = _dispatch_initial_sync(self.user)
+
+        self.assertEqual(cb_resp.status_code, status.HTTP_302_FOUND)
+        self.assertIn("exchange_code=", cb_resp["Location"])
+        self.assertIsNone(direct_res)
+        mock_thread.assert_not_called()
+
+    def test_t6_refresh_spotify_tokens_blocked_when_contained(self):
+        """Xác nhận refresh_spotify_tokens ném SpotifyContainmentError và 0 request khi cờ bật."""
+        from unittest.mock import patch
+        from django.test import override_settings
+        from config.containment import SpotifyContainmentError
+        from .services.spotify_auth import refresh_spotify_tokens
+
+        with override_settings(SPOTIFY_CONTAINMENT_ENABLED=True), patch(
+            "requests.sessions.Session.request"
+        ) as mock_req:
+            with self.assertRaises(SpotifyContainmentError):
+                refresh_spotify_tokens(self.profile)
+
+        mock_req.assert_not_called()
+
+    def test_t11_normal_refresh_and_concurrent_refresh_handling(self):
+        """Xác nhận refresh bình thường cập nhật token và xử lý đúng tiến trình khác vừa refresh xong."""
+        from unittest.mock import MagicMock, patch
+        from .services.spotify_auth import refresh_spotify_tokens
+
+        old_updated_at = self.profile.updated_at - timedelta(hours=1)
+        SpotifyProfile.objects.filter(pk=self.profile.pk).update(updated_at=old_updated_at)
+
+        mock_ok = MagicMock(status_code=200, headers={})
+        mock_ok.json.return_value = {
+            "access_token": "fresh_acc_1",
+            "refresh_token": "fresh_ref_1",
+            "expires_in": 3600,
+        }
+        with patch("requests.sessions.Session.request", return_value=mock_ok):
+            returned = refresh_spotify_tokens(self.profile)
+
+        self.assertEqual(returned, "fresh_acc_1")
+        db_prof = SpotifyProfile.objects.get(pk=self.profile.pk)
+        self.assertEqual(db_prof.get_access_token(), "fresh_acc_1")
+        self.assertEqual(db_prof.get_refresh_token(), "fresh_ref_1")
+        self.assertGreater(db_prof.updated_at, old_updated_at)
+
+        # Mô phỏng tiến trình khác đã refresh trước khi lệnh UPDATE của ta chạy
+        def _concurrent_refresh(*args, **kwargs):
+            """Cập nhật token mới từ tiến trình khác trong lúc request POST đang chạy."""
+            SpotifyProfile.objects.filter(pk=self.profile.pk).update(
+                encrypted_access_token=encrypt_token("winner_acc"),
+                encrypted_refresh_token=encrypt_token("winner_ref"),
+                is_sync_active=True,
+                updated_at=timezone.now(),
+            )
+            resp = MagicMock(status_code=200, headers={})
+            resp.json.return_value = {
+                "access_token": "loser_acc",
+                "refresh_token": "loser_ref",
+                "expires_in": 3600,
+            }
+            return resp
+
+        with patch("requests.sessions.Session.request", side_effect=_concurrent_refresh):
+            winner_token = refresh_spotify_tokens(self.profile)
+
+        self.assertEqual(winner_token, "winner_acc")
+        self.assertEqual(self.profile.get_access_token(), "winner_acc")
+        db_after = SpotifyProfile.objects.get(pk=self.profile.pk)
+        self.assertEqual(db_after.get_access_token(), "winner_acc")
+        self.assertEqual(db_after.get_refresh_token(), "winner_ref")
+
+    def test_refresh_missing_access_token_and_deleted_profile_errors(self):
+        """Xác nhận thiếu access_token ở 200 hoặc profile đã xóa đều ném SpotifyAuthError."""
+        from unittest.mock import MagicMock, patch
+        from .services.spotify_auth import (
+            SpotifyAuthError,
+            get_valid_access_token,
+            refresh_spotify_tokens,
+        )
+
+        old_cipher = self.profile.encrypted_access_token
+        resp_missing = MagicMock(status_code=200, headers={})
+        resp_missing.json.return_value = {"refresh_token": "new_ref", "expires_in": 3600}
+
+        with patch("requests.sessions.Session.request", return_value=resp_missing):
+            with self.assertRaises(SpotifyAuthError):
+                refresh_spotify_tokens(self.profile)
+
+        db_prof = SpotifyProfile.objects.get(pk=self.profile.pk)
+        self.assertEqual(db_prof.encrypted_access_token, old_cipher)
+
+        # Profile đã bị xóa khỏi DB -> get_valid_access_token ném SpotifyAuthError, không lộ DoesNotExist
+        deleted_ref = SpotifyProfile.objects.get(pk=self.profile.pk)
+        SpotifyProfile.objects.filter(pk=self.profile.pk).delete()
+        with self.assertRaises(SpotifyAuthError):
+            get_valid_access_token(deleted_ref)
+
+    def test_t13_scopes_callback_preserves_fields_and_user_agent(self):
+        """Xác nhận chỉ còn 1 scope, callback giữ email/country cũ và User-Agent là MusicTrack/1.0."""
+        from unittest.mock import MagicMock, patch
+        from urllib.parse import parse_qs, urlparse
+        from .services.spotify_auth import get_spotify_session
+
+        self.assertEqual(REQUIRED_SCOPES, ["user-read-recently-played"])
+        session = get_spotify_session()
+        ua = session.headers.get("User-Agent", "")
+        self.assertEqual(ua, "MusicTrack/1.0")
+        self.assertNotIn("Mozilla", ua)
+
+        login_resp = self.client.get("/api/users/spotify/login/")
+        parsed_query = parse_qs(urlparse(login_resp.json()["auth_url"]).query)
+        self.assertEqual(parsed_query["scope"], ["user-read-recently-played"])
+        state = parsed_query["state"][0]
+
+        mock_token = MagicMock(status_code=200, headers={})
+        mock_token.json.return_value = {
+            "access_token": "t13_acc",
+            "refresh_token": "t13_ref",
+            "expires_in": 3600,
+        }
+        mock_me = MagicMock(status_code=200, headers={})
+        mock_me.json.return_value = {
+            "id": "sp_contain_user",
+            "display_name": "Updated Name",
+        }
+
+        def _fake_http(method, url, *args, **kwargs):
+            """Giả lập /api/token và /v1/me thiếu email/country."""
+            if "api/token" in url:
+                return mock_token
+            return mock_me
+
+        with patch("requests.sessions.Session.request", side_effect=_fake_http), patch(
+            "users.views._dispatch_initial_sync"
+        ):
+            cb_resp = self.client.get(
+                f"/api/users/spotify/callback/?code=good_code&state={state}",
+                HTTP_ACCEPT="application/json",
+            )
+
+        self.assertEqual(cb_resp.status_code, status.HTTP_200_OK)
+        self.profile.refresh_from_db()
+        self.assertEqual(self.profile.email, "old@example.com")
+        self.assertEqual(self.profile.country, "VN")
+        self.assertEqual(self.profile.display_name, "Updated Name")
+
+    def test_oauth_errors_never_leak_response_body_and_preserve_timeout_message(self):
+        """Xác nhận body lỗi Spotify không lọt vào log hay response và giữ nguyên thông báo timeout."""
+        from unittest.mock import MagicMock, patch
+        from urllib.parse import parse_qs, unquote, urlparse
+        import requests
+
+        marker = "SECRET_SPOTIFY_BODY_MARKER_987654"
+
+        def _get_state():
+            """Lấy OAuth state mới hợp lệ từ endpoint login."""
+            r = self.client.get("/api/users/spotify/login/")
+            return parse_qs(urlparse(r.json()["auth_url"]).query)["state"][0]
+
+        # 1. Lỗi /api/token (status 400 có body đánh dấu)
+        bad_token_resp = MagicMock(status_code=400, text=marker, headers={})
+        with patch("requests.sessions.Session.request", return_value=bad_token_resp), self.assertLogs(
+            "users.views", level="ERROR"
+        ) as token_logs:
+            res_token = self.client.get(f"/api/users/spotify/callback/?code=c1&state={_get_state()}")
+        self.assertEqual(res_token.status_code, status.HTTP_500_INTERNAL_SERVER_ERROR)
+        self.assertNotIn(marker, res_token.content.decode("utf-8"))
+        self.assertNotIn(marker, "\n".join(token_logs.output))
+
+        # 2. Lỗi /v1/me (status 502 có body đánh dấu)
+        ok_token_resp = MagicMock(status_code=200, headers={})
+        ok_token_resp.json.return_value = {"access_token": "acc_ok", "refresh_token": "ref_ok", "expires_in": 3600}
+        bad_me_resp = MagicMock(status_code=500, text=marker, headers={})
+
+        def _fake_me_fail(method, url, *args, **kwargs):
+            """Giả lập /api/token thành công và /v1/me lỗi có chuỗi đánh dấu."""
+            if "api/token" in url:
+                return ok_token_resp
+            return bad_me_resp
+
+        with patch("requests.sessions.Session.request", side_effect=_fake_me_fail), self.assertLogs(
+            "users.views", level="WARNING"
+        ) as me_logs:
+            res_me = self.client.get(f"/api/users/spotify/callback/?code=c2&state={_get_state()}")
+        self.assertEqual(res_me.status_code, status.HTTP_502_BAD_GATEWAY)
+        self.assertNotIn(marker, res_me.content.decode("utf-8"))
+        self.assertNotIn(marker, "\n".join(me_logs.output))
+
+        # 3. Timeout trên trình duyệt vẫn trả thông báo thân thiện
+        with patch(
+            "requests.sessions.Session.request",
+            side_effect=requests.exceptions.ConnectTimeout("timed out"),
+        ), self.assertLogs("users.views", level="ERROR"):
+            res_timeout = self.client.get(
+                f"/api/users/spotify/callback/?code=c3&state={_get_state()}",
+                HTTP_ACCEPT="text/html",
+            )
+        self.assertEqual(res_timeout.status_code, status.HTTP_302_FOUND)
+        self.assertIn("qua thoi gian", unquote(res_timeout["Location"]))
+

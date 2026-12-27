@@ -7,6 +7,7 @@ import logging
 import secrets
 from urllib.parse import quote, urlparse
 
+import requests
 from django.conf import settings
 from django.contrib.auth import login, logout
 from django.contrib.auth.models import User
@@ -18,6 +19,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from config.containment import is_spotify_containment_enabled
 from .models import SpotifyProfile
 from .serializers import SpotifyProfileSerializer
 from .services.spotify_auth import (
@@ -79,7 +81,9 @@ class SpotifyLoginView(APIView):
 
 
 def _dispatch_initial_sync(user):
-    """Khởi chạy tác vụ đồng bộ lịch sử nghe nhạc ban đầu trên daemon thread."""
+    """Khởi chạy tác vụ đồng bộ lịch sử ban đầu khi cờ chặn đang tắt."""
+    if is_spotify_containment_enabled():
+        return None
     import threading
     from tracker.services.ingestion import sync_user_recently_played_pipeline
 
@@ -125,7 +129,10 @@ class SpotifyCallbackView(APIView):
             try:
                 spotify_user_data = fetch_spotify_profile(access_token)
             except Exception as profile_err:
-                logger.warning("Spotify /v1/me profile lookup failed during OAuth callback: %s", profile_err)
+                logger.warning(
+                    "Spotify /v1/me profile lookup failed during OAuth callback: %s",
+                    type(profile_err).__name__,
+                )
                 fail_msg = "Khong the xac minh danh tinh tai khoan Spotify. Vui long thu dang nhap lai."
                 if is_browser:
                     return redirect(f"{frontend_url}/?auth_error={quote(fail_msg)}")
@@ -153,9 +160,12 @@ class SpotifyCallbackView(APIView):
             )
             profile.user = user
             profile.display_name = display_name
-            profile.email = email
+            # Chỉ cập nhật email và country khi Spotify trả về giá trị, tránh ghi đè bằng None.
+            if email:
+                profile.email = email
+            if country:
+                profile.country = country
             profile.avatar_url = avatar_url
-            profile.country = country
             profile.is_sync_active = True
             profile.set_tokens(access_token, refresh_token, expires_in)
             profile.save()
@@ -173,10 +183,11 @@ class SpotifyCallbackView(APIView):
             except Exception:
                 pass
 
-            try:
-                _dispatch_initial_sync(user)
-            except Exception as sync_err:
-                logger.warning("Background sync start warning: %s", sync_err)
+            if not is_spotify_containment_enabled():
+                try:
+                    _dispatch_initial_sync(user)
+                except Exception as sync_err:
+                    logger.warning("Background sync start warning: %s", type(sync_err).__name__)
 
             redirect_to_frontend = request.GET.get('redirect', 'true').lower() == 'true'
             if is_browser and redirect_to_frontend:
@@ -196,17 +207,23 @@ class SpotifyCallbackView(APIView):
             }, status=status.HTTP_200_OK)
 
         except Exception as e:
-            err_str = str(e)
-            logger.error("Spotify callback exception: %s", err_str)
+            err_lower = str(e).lower()
+            is_timeout = (
+                isinstance(e, requests.exceptions.Timeout)
+                or "timed out" in err_lower
+                or "connecttimeout" in err_lower
+                or "max retries exceeded" in err_lower
+            )
+            logger.error("Spotify callback exception: %s", type(e).__name__)
             if is_browser:
-                if "timed out" in err_str.lower() or "connecttimeout" in err_str.lower() or "max retries exceeded" in err_str.lower():
+                if is_timeout:
                     friendly_msg = "Ket noi may chu Spotify qua thoi gian do mang quoc te cham. Vui long bam Dang nhap lai!"
                 else:
                     friendly_msg = "Loi xac thuc Spotify. Vui long thu lai."
                 return redirect(f"{frontend_url}/?auth_error={quote(friendly_msg)}")
 
             return Response(
-                {"error": f"Loi trong qua trinh tiep nhan callback: {err_str}"},
+                {"error": "Loi trong qua trinh tiep nhan callback Spotify. Vui long thu lai."},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 

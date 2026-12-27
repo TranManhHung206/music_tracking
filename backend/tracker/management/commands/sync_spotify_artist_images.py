@@ -6,8 +6,16 @@ import sys
 import time
 from django.core.management.base import BaseCommand
 from django.contrib.auth.models import User
+from config.containment import (
+    SPOTIFY_CONTAINMENT_MESSAGE,
+    SpotifyContainmentError,
+    is_spotify_containment_enabled,
+)
 from tracker.models import Artist
-from tracker.services.ingestion import fetch_artist_from_spotify_api
+from tracker.services.ingestion import (
+    SpotifyQuotaExceededError,
+    fetch_artist_from_spotify_api,
+)
 from users.services.spotify_auth import get_valid_access_token
 from analytics.services.caching import invalidate_user_analytics_cache
 
@@ -37,20 +45,23 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
+        """Đồng bộ ảnh nghệ sĩ cho hồ sơ đang active, thoát ngay khi cờ chặn bật."""
         try:
             sys.stdout.reconfigure(encoding='utf-8')
         except Exception:
             pass
 
+        if is_spotify_containment_enabled():
+            self.stdout.write(SPOTIFY_CONTAINMENT_MESSAGE)
+            return
+
         force = options.get('force', False)
         limit = options.get('limit')
 
         user = User.objects.filter(spotify_profile__isnull=False, spotify_profile__is_sync_active=True).first()
-        if not user:
-            user = User.objects.filter(spotify_profile__isnull=False).first()
 
         if not user or not hasattr(user, 'spotify_profile') or not user.spotify_profile:
-            self.stderr.write("Loi: Khong tim thay nguoi dung nao co Spotify profile hop le de lay token.")
+            self.stderr.write("Lỗi: Không tìm thấy người dùng nào có hồ sơ Spotify đang bật đồng bộ.")
             return
 
         profile = user.spotify_profile
@@ -72,7 +83,14 @@ class Command(BaseCommand):
 
         for idx, artist in enumerate(qs, start=1):
             clean_name = safe_str(artist.name)
-            data = fetch_artist_from_spotify_api(access_token, artist.spotify_id, profile=profile)
+            try:
+                data = fetch_artist_from_spotify_api(access_token, artist.spotify_id, profile=profile)
+            except SpotifyContainmentError as e:
+                self.stdout.write(str(e))
+                break
+            except SpotifyQuotaExceededError as e:
+                self.stderr.write(f"Dừng đồng bộ ảnh do hết quota Spotify: {e}")
+                break
             if data:
                 images = data.get("images", [])
                 genres = data.get("genres", [])

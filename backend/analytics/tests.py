@@ -428,6 +428,88 @@ class ArtistCSVClassificationTests(APITestCase):
         self.assertIn("Hoan tat dong bo", output)
 
 
+class AnalyticsContainmentTests(APITestCase):
+    """Kiểm thử chặn ghi CSV khi cờ chặn Spotify bật (T5, T6, T7)."""
+
+    def setUp(self):
+        """Khởi tạo thư mục tạm và dữ liệu mẫu không chạm CSV thật."""
+        from django.contrib.auth.models import User
+        from django.core.cache import cache
+
+        cache.clear()
+        self.temp_dir = Path(tempfile.mkdtemp()) / "nonexistent_subdir"
+        self.orig_data_dir = calculations.DATA_DIR
+        self.orig_csv_names = set(calculations._ALL_CSV_ARTIST_NAMES)
+        self.orig_loaded = calculations._CUSTOM_ARTISTS_LOADED
+        self.orig_mtime = calculations._LAST_CSV_MTIME
+
+        calculations.DATA_DIR = self.temp_dir
+        calculations._ALL_CSV_ARTIST_NAMES.clear()
+        calculations._CUSTOM_ARTISTS_LOADED = False
+        calculations._LAST_CSV_MTIME = 0.0
+
+        self.user = User.objects.create_user(username="contain_ana_user", password="pw")
+        self.artist = Artist.objects.create(spotify_id="ana_c_art", name="Unclassified Containment Artist")
+        self.track = Track.objects.create(spotify_id="ana_c_trk", name="Containment Song", duration_ms=180000)
+        self.track.artists.add(self.artist)
+        ListeningHistory.objects.create(user=self.user, track=self.track, played_at=timezone.now())
+        self.client.force_authenticate(user=self.user)
+
+    def tearDown(self):
+        """Khôi phục trạng thái bộ nhớ và xóa thư mục tạm."""
+        calculations.DATA_DIR = self.orig_data_dir
+        calculations._ALL_CSV_ARTIST_NAMES.clear()
+        calculations._ALL_CSV_ARTIST_NAMES.update(self.orig_csv_names)
+        calculations._CUSTOM_ARTISTS_LOADED = self.orig_loaded
+        calculations._LAST_CSV_MTIME = self.orig_mtime
+        shutil.rmtree(self.temp_dir.parent, ignore_errors=True)
+
+    def test_t5_sync_missing_artists_cli_exits_without_writing_csv(self):
+        """Xác nhận lệnh sync_missing_artists_to_csv thoát ngay và không tạo CSV khi cờ bật."""
+        from io import StringIO
+        from django.test import override_settings
+
+        out = StringIO()
+        with override_settings(SPOTIFY_CONTAINMENT_ENABLED=True):
+            call_command("sync_missing_artists_to_csv", stdout=out)
+
+        self.assertIn("tạm khóa", out.getvalue())
+        self.assertFalse(self.temp_dir.exists())
+        self.assertEqual(calculations._ALL_CSV_ARTIST_NAMES, set())
+
+    def test_t6_register_unclassified_artists_batch_returns_zero_without_mutation(self):
+        """Xác nhận register_unclassified_artists_batch trả 0 trước khi sửa set hay tạo thư mục."""
+        from django.test import override_settings
+
+        with override_settings(SPOTIFY_CONTAINMENT_ENABLED=True):
+            added = calculations.register_unclassified_artists_batch(["Brand New Artist"])
+            single = calculations.register_unclassified_artist("Another New Artist")
+
+        self.assertEqual(added, 0)
+        self.assertFalse(single)
+        self.assertFalse(self.temp_dir.exists())
+        self.assertEqual(calculations._ALL_CSV_ARTIST_NAMES, set())
+
+    def test_t7_genre_api_and_auto_register_do_not_write_csv_when_contained(self):
+        """Xác nhận API thể loại trả 200 hợp lệ và không ghi CSV tạm khi cờ bật."""
+        from django.test import override_settings
+
+        with override_settings(SPOTIFY_CONTAINMENT_ENABLED=True):
+            resp = self.client.get("/api/analytics/genres/?time_range=30d")
+            calculations.classify_artist_genres(
+                self.artist.name,
+                self.track.name,
+                artists=[self.artist.name],
+                track=self.track,
+                auto_register=True,
+            )
+
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("genres", resp.json())
+        self.assertFalse(self.temp_dir.exists())
+        self.assertEqual(calculations._ALL_CSV_ARTIST_NAMES, set())
+
+
 class Phase1AnalyticsCorrectnessTests(APITestCase):
     """Kiem thu Phase 1 cho timezone localdate, Adaptive Comparison, Radar 0.0 + provenance, CSV read-only va per-user cache."""
 

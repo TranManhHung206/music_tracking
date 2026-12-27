@@ -5,8 +5,8 @@ description: "Quản lý luồng xác thực Spotify OAuth 2.0 (PKCE & Auth Code
 
 # Spotify Auth & Users Skill
 
-> **Trạng thái:** `stale` — Một số đặc tả/ví dụ cũ đã lệch mã nguồn hiện tại; bắt buộc kiểm tra source code thực tế (`backend/users/`, `backend/config/settings.py`) trước khi áp dụng. Sẽ đồng bộ đầy đủ tại `M3`.
-> **Lưu ý thực tế:** Callback OAuth hiện trả `exchange_code` dùng một lần và đổi qua `POST /api/users/spotify/exchange/`; biến khóa mã hóa là `FERNET_SECRET_KEY`; `SpotifyProfile` có thêm trường `timezone` và endpoint `POST /api/users/spotify/disconnect/`.
+> **Trạng thái:** `stale` — Một số đặc tả/ví dụ cũ đã lệch mã nguồn hiện tại; bắt buộc kiểm tra source code thực tế (`backend/users/`, `backend/config/settings.py`, `backend/config/containment.py`) trước khi áp dụng. Sẽ đồng bộ đầy đủ tại `M3`.
+> **Lưu ý thực tế:** Callback OAuth trả `exchange_code` dùng một lần và đổi qua `POST /api/users/spotify/exchange/`; biến khóa mã hóa là `FERNET_SECRET_KEY`; `REQUIRED_SCOPES` hiện chỉ còn `user-read-recently-played`; `get_spotify_session` dùng `User-Agent: MusicTrack/1.0`; `refresh_spotify_tokens` dùng UPDATE có điều kiện và bị chặn khi `SPOTIFY_CONTAINMENT_ENABLED` bật (mặc định). Callback không ghi đè `email`/`country` bằng `None` và không log/trả body phản hồi lỗi Spotify.
 
 Kỹ năng này hướng dẫn quy trình phát triển tính năng Xác thực tài khoản Spotify OAuth 2.0, bảo mật lưu trữ Access/Refresh Token và quản lý thông tin người dùng trong ứng dụng `backend/users`.
 
