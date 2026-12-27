@@ -24,7 +24,7 @@
 2. **Cấu hình biến môi trường Backend:**
    - Sao chép [../../backend/.env.example](../../backend/.env.example) thành `backend/.env` và điền giá trị phát triển cục bộ của bạn (không bao giờ commit `backend/.env`).
    - Đảm bảo `SPOTIFY_REDIRECT_URI` (mặc định `http://127.0.0.1:8000/api/users/spotify/callback/`) khớp chính xác từng ký tự với Spotify Developer Dashboard.
-   - Biến `SPOTIFY_CONTAINMENT_ENABLED` mặc định **bật** (thiếu, rỗng hoặc gõ sai đều coi là bật) để tạm khóa đồng bộ Spotify, làm giàu Deezer/iTunes, ước lượng heuristic và ghi CSV; chỉ `false` hoặc `0` mới tắt tường minh. Trong `config.settings_test`, cờ được đặt tắt tường minh để giữ nguyên ý nghĩa các test cũ.
+   - Biến `SPOTIFY_CONTAINMENT_ENABLED` mặc định **bật** (thiếu, rỗng hoặc gõ sai đều coi là bật) để tạm khóa đồng bộ Spotify, làm giàu Deezer/iTunes, ước lượng heuristic, ghi CSV, toàn bộ 10 endpoint phân tích, KNN, 8 endpoint AI/RAG, mọi lời gọi LLM ra ngoài và ghi mới bộ nhớ trợ lý (trả HTTP 503 `code: "SPOTIFY_CONTAINMENT"` sau bước xác thực 401 / phân quyền 403). Đăng nhập, đăng xuất, ngắt kết nối, `assistant/session/clear/`, `tracker/history/`, `tracker/status/` và Django Admin vẫn hoạt động. Chỉ `false` hoặc `0` mới tắt tường minh. Trong `config.settings_test`, cờ được đặt tắt tường minh để giữ nguyên ý nghĩa các test cũ.
 3. **Khởi tạo cơ sở dữ liệu & Frontend:**
    ```powershell
    .\.venv\Scripts\python.exe backend\manage.py migrate

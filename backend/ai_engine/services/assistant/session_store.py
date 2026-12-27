@@ -9,6 +9,7 @@ import re
 import time
 from typing import Literal
 from django.core.cache import cache
+from config.containment import ensure_spotify_feature_allowed
 
 SESSION_TTL_SECONDS = 1800
 MAX_TURNS_PER_DOMAIN = 6
@@ -214,7 +215,8 @@ def save_persistent_memory(
     domain: DomainKey,
     persistent_memory: dict,
 ) -> dict:
-    """Luu tru truc tiep Session Persistent Memory da validate cua user."""
+    """Lưu bộ nhớ cố định của phiên vào cache khi cờ chặn đang tắt."""
+    ensure_spotify_feature_allowed()
     state = get_session_state(user_id, session_id)
     normalized = _normalize_persistent_memory(persistent_memory)
     if domain == "music_insights":
@@ -272,10 +274,8 @@ def append_domain_turn(
     scope_label: str = "",
     entities: dict | None = None,
 ) -> dict:
-    """
-    Luu luot hoi-dap vao Episodic Memory cua user.
-    Khi vuot qua 6 luot, tu dong nen cac luot cu nhat vao bo nho tich luy thay vi xoa bo.
-    """
+    """Lưu lượt hỏi đáp vào bộ nhớ phiên khi cờ chặn đang tắt."""
+    ensure_spotify_feature_allowed()
     state = get_session_state(user_id, session_id)
     is_music = domain == "music_insights"
     turns_field = "music_turns" if is_music else "website_turns"

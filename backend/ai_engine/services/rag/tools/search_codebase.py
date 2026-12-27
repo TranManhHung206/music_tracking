@@ -38,10 +38,10 @@ SEARCH_CODEBASE_TOOL_SPEC = {
 
 
 def search_codebase(query: str, source_type: str = "any", top_k: int = 3) -> str:
-    """
-    Ham thuc thi cong cu tra cuu codebase cho Agent.
-    Tra ve chuoi Markdown chua cac doan code kem duong dan va toa do dong.
-    """
+    """Thực thi công cụ tra cứu codebase cho Agent khi cờ chặn đang tắt."""
+    from config.containment import ensure_spotify_feature_allowed
+
+    ensure_spotify_feature_allowed()
     from ..service import get_rag_service
 
     service = get_rag_service()

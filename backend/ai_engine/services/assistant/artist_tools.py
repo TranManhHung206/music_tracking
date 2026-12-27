@@ -22,6 +22,7 @@ from ai_engine.services.llm_client import (
     get_openai_compatible_config,
     strip_reasoning_blocks,
 )
+from config.containment import SpotifyContainmentError, ensure_llm_egress_allowed
 from tracker.models import Artist, ListeningHistory
 from .intent_router import normalize_vi_text
 from .schemas import AssistantEvidenceItem
@@ -405,10 +406,8 @@ def get_artist_all_time_plays(user, artist_name: str) -> int:
 
 
 def try_extract_artist_params_with_llm(query_text: str, today_iso: str) -> ExtractedArtistParams | None:
-    """
-    Tang 2 tuy chon: chi dung khi cau hoi phuc tap nhung tang 1 chua tach duoc
-    ten nghe si hoac khoang ngay. Validate chat bang Pydantic, fallback an toan.
-    """
+    """Tách tham số nghệ sĩ và khoảng ngày bằng LLM khi cờ chặn đang tắt."""
+    ensure_llm_egress_allowed()
     system_prompt = (
         "Trích xuất JSON gồm 3 khóa: artist_name (string hoặc null), "
         "start_date (YYYY-MM-DD hoặc null), end_date (YYYY-MM-DD hoặc null). "
@@ -421,6 +420,7 @@ def try_extract_artist_params_with_llm(query_text: str, today_iso: str) -> Extra
 
     raw_text = None
     for provider_key in get_ai_provider_order():
+        ensure_llm_egress_allowed()
         try:
             if provider_key == "openai_compatible":
                 cfg = get_openai_compatible_config()
@@ -451,8 +451,10 @@ def try_extract_artist_params_with_llm(query_text: str, today_iso: str) -> Extra
                 raw_text = strip_reasoning_blocks(res.choices[0].message.content or "")
                 if raw_text:
                     break
+        except SpotifyContainmentError:
+            raise
         except Exception as exc:
-            logger.debug("Bo trich xuat tham so tang 2 (%s) bo qua: %s", provider_key, exc)
+            logger.debug("Bo trich xuat tham so tang 2 (%s) bo qua: %s", provider_key, type(exc).__name__)
 
     if not raw_text:
         return None

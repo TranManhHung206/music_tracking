@@ -10,6 +10,7 @@ from collections import defaultdict
 from django.utils import timezone
 from django.db.models import Count, Avg, Sum, F
 from django.db.models.functions import ExtractIsoWeekDay, ExtractHour, ExtractYear, ExtractMonth, TruncDate
+from config.containment import ensure_spotify_feature_allowed
 from tracker.models import ListeningHistory, Track, Artist, Album
 
 DAY_NAMES = {
@@ -23,7 +24,8 @@ DAY_NAMES = {
 }
 
 def get_listening_summary(user, start_dt, end_dt) -> dict:
-    """Tinh toan chi so thong ke tong quan trong ky."""
+    """Tính toán chỉ số thống kê tổng quan trong kỳ khi cờ chặn đang tắt."""
+    ensure_spotify_feature_allowed()
     qs = ListeningHistory.objects.filter(user=user, played_at__range=(start_dt, end_dt))
 
     stats = qs.aggregate(
@@ -48,7 +50,8 @@ def get_listening_summary(user, start_dt, end_dt) -> dict:
     }
 
 def get_top_tracks(user, start_dt, end_dt, limit: int = 10) -> list[dict]:
-    """Lay danh sach Top bai hat nghe nhieu nhat trong ky."""
+    """Lấy danh sách Top bài hát nghe nhiều nhất trong kỳ khi cờ chặn đang tắt."""
+    ensure_spotify_feature_allowed()
     qs_list = list(
         ListeningHistory.objects.filter(user=user, played_at__range=(start_dt, end_dt))
         .values(
@@ -84,7 +87,8 @@ def get_top_tracks(user, start_dt, end_dt, limit: int = 10) -> list[dict]:
     return results
 
 def get_top_artists(user, start_dt, end_dt, limit: int = 10) -> list[dict]:
-    """Lay danh sach Top nghe si nghe nhieu nhat trong ky."""
+    """Lấy danh sách Top nghệ sĩ nghe nhiều nhất trong kỳ khi cờ chặn đang tắt."""
+    ensure_spotify_feature_allowed()
     qs_list = list(
         ListeningHistory.objects.filter(
             user=user,
@@ -443,7 +447,8 @@ def classify_artist_genres(artist_name: str, track_name: str = "", artists: list
     return "Global Pop"
 
 def get_genre_distribution(user, start_dt, end_dt) -> dict:
-    """Phan tich ti le cac the loai am nhac trong lich su nghe cua nguoi dung."""
+    """Phân tích tỷ lệ các thể loại âm nhạc trong kỳ khi cờ chặn đang tắt."""
+    ensure_spotify_feature_allowed()
     ensure_custom_artists_loaded()
     track_counts = list(
         ListeningHistory.objects.filter(user=user, played_at__range=(start_dt, end_dt))
@@ -509,7 +514,8 @@ def get_genre_distribution(user, start_dt, end_dt) -> dict:
     }
 
 def get_radar_features(user, start_dt, end_dt, time_range_label: str = '30d') -> dict:
-    """Tinh toan 5 dac tinh am thanh chuan hoa [0.0, 1.0] kem nguon goc du lieu cho bieu do Radar."""
+    """Tính toán 5 đặc trưng âm thanh chuẩn hóa cho biểu đồ Radar khi cờ chặn tắt."""
+    ensure_spotify_feature_allowed()
     qs = ListeningHistory.objects.filter(user=user, played_at__range=(start_dt, end_dt))
     total_tracks = qs.count()
 
@@ -696,7 +702,8 @@ def _build_year_calendar(start_date: date, end_date: date, daily_map: dict) -> d
     }
 
 def get_listening_heatmap(user, start_dt, end_dt, time_range_label: str = '30d', period_type: str = None) -> dict:
-    """Trich xuat ma tran mat do nghe nhac thich ung (Tuan / Thang / Nam)."""
+    """Trích xuất ma trận mật độ nghe nhạc thích ứng khi cờ chặn đang tắt."""
+    ensure_spotify_feature_allowed()
     user_tz = timezone.get_current_timezone()
 
     # Xac dinh period_type neu chua chi dinh ro
@@ -775,11 +782,9 @@ def get_listening_heatmap(user, start_dt, end_dt, time_range_label: str = '30d',
     return result
 
 def get_bar_chart_race(user, start_dt, end_dt, top_n: int = 5) -> dict:
-    """
-    Tong hop luot nghe luy ke don dieu theo tung thang cua Top 5 nghe si.
-    Dam bao timeline co it nhat 2 moc thoi gian theo chuan verify_analytics_engine.py.
-    """
-    # 1. Tim Top N nghe si trong toan bo ky
+    """Tổng hợp lượt nghe lũy kế theo tháng cho Bar Chart Race khi cờ chặn tắt."""
+    ensure_spotify_feature_allowed()
+    # 1. Tìm Top N nghệ sĩ trong toàn bộ kỳ.
     top_artists_qs = (
         ListeningHistory.objects.filter(
             user=user,
@@ -855,7 +860,8 @@ def get_bar_chart_race(user, start_dt, end_dt, top_n: int = 5) -> dict:
     }
 
 def get_top_albums(user, start_dt, end_dt, limit: int = 10) -> list[dict]:
-    """Lay danh sach Top album nghe nhieu nhat trong ky."""
+    """Lấy danh sách Top album nghe nhiều nhất trong kỳ khi cờ chặn đang tắt."""
+    ensure_spotify_feature_allowed()
     qs_list = list(
         ListeningHistory.objects.filter(
             user=user,
@@ -929,10 +935,8 @@ def _build_comparison_summary(total_curr: int, total_prev: int, peak_label: str,
 
 
 def get_weekly_comparison(user, start_dt=None, end_dt=None, period_type: str = None) -> dict:
-    """
-    So sanh xu huong luot nghe thich ung theo ky duoc chon (Tuan / Thang / Nam)
-    doi chieu voi ky tuong duong lien truoc theo dung mui gio hien tai.
-    """
+    """So sánh xu hướng lượt nghe giữa kỳ hiện tại và kỳ trước khi cờ chặn tắt."""
+    ensure_spotify_feature_allowed()
     user_tz = timezone.get_current_timezone()
     today_local = timezone.localdate()
 

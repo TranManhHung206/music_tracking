@@ -14,6 +14,8 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from rest_framework import status
 
+from config.containment import SpotifyFeatureContainmentMixin
+
 from .services import (
     get_time_range_bounds,
     get_cache_ttl_for_range,
@@ -29,7 +31,7 @@ from .services import (
     get_weekly_comparison,
 )
 
-class SummaryAnalyticsView(APIView):
+class SummaryAnalyticsView(SpotifyFeatureContainmentMixin, APIView):
     """API thong ke tong quan so luot nghe, tong thoi luong va so nghe si/album doc nhat."""
     permission_classes = [IsAuthenticated]
 
@@ -50,7 +52,7 @@ class SummaryAnalyticsView(APIView):
         result = get_or_set_cached_metric(cache_key, ttl, compute)
         return Response(result, status=status.HTTP_200_OK)
 
-class TopTracksAnalyticsView(APIView):
+class TopTracksAnalyticsView(SpotifyFeatureContainmentMixin, APIView):
     """API lay danh sach Top bai hat nghe nhieu nhat."""
     permission_classes = [IsAuthenticated]
 
@@ -77,7 +79,7 @@ class TopTracksAnalyticsView(APIView):
         result = get_or_set_cached_metric(cache_key, ttl, compute)
         return Response(result, status=status.HTTP_200_OK)
 
-class TopArtistsAnalyticsView(APIView):
+class TopArtistsAnalyticsView(SpotifyFeatureContainmentMixin, APIView):
     """API lay danh sach Top nghe si nghe nhieu nhat."""
     permission_classes = [IsAuthenticated]
 
@@ -104,7 +106,7 @@ class TopArtistsAnalyticsView(APIView):
         result = get_or_set_cached_metric(cache_key, ttl, compute)
         return Response(result, status=status.HTTP_200_OK)
 
-class RadarFeaturesAnalyticsView(APIView):
+class RadarFeaturesAnalyticsView(SpotifyFeatureContainmentMixin, APIView):
     """API lay 5 dac tinh am thanh chuan hoa [0.0, 1.0] cho bieu do Radar."""
     permission_classes = [IsAuthenticated]
 
@@ -123,7 +125,7 @@ class RadarFeaturesAnalyticsView(APIView):
         result = get_or_set_cached_metric(cache_key, ttl, compute)
         return Response(result, status=status.HTTP_200_OK)
 
-class HeatmapAnalyticsView(APIView):
+class HeatmapAnalyticsView(SpotifyFeatureContainmentMixin, APIView):
     """API lay ma tran mat do nghe nhac 7 ngay x 24 gio hoac lich thang/nam."""
     permission_classes = [IsAuthenticated]
 
@@ -144,7 +146,7 @@ class HeatmapAnalyticsView(APIView):
         result = get_or_set_cached_metric(cache_key, ttl, compute)
         return Response(result, status=status.HTTP_200_OK)
 
-class BarChartRaceAnalyticsView(APIView):
+class BarChartRaceAnalyticsView(SpotifyFeatureContainmentMixin, APIView):
     """API lay chuoi thoi gian luy ke don dieu cua Top nghe si cho bieu do Bar Chart Race."""
     permission_classes = [IsAuthenticated]
 
@@ -167,7 +169,7 @@ class BarChartRaceAnalyticsView(APIView):
         result = get_or_set_cached_metric(cache_key, ttl, compute)
         return Response(result, status=status.HTTP_200_OK)
 
-class GenreDistributionView(APIView):
+class GenreDistributionView(SpotifyFeatureContainmentMixin, APIView):
     """API lay ti le phan bo the loai am nhac (EDM, US-UK, V-Pop, v.v.)."""
     permission_classes = [IsAuthenticated]
 
@@ -187,7 +189,7 @@ class GenreDistributionView(APIView):
         result = get_or_set_cached_metric(cache_key, ttl, compute)
         return Response(result, status=status.HTTP_200_OK)
 
-class CalendarPeriodsListView(APIView):
+class CalendarPeriodsListView(SpotifyFeatureContainmentMixin, APIView):
     """API tra ve danh sach cac ky thoi gian Tu Hien Tai Ve Qua Khu (Tuan / Thang / Nam)."""
     permission_classes = [IsAuthenticated]
 
@@ -205,7 +207,7 @@ class CalendarPeriodsListView(APIView):
             "periods": periods
         }, status=status.HTTP_200_OK)
 
-class TopAlbumsAnalyticsView(APIView):
+class TopAlbumsAnalyticsView(SpotifyFeatureContainmentMixin, APIView):
     """API lay danh sach Top album nghe nhieu nhat."""
     permission_classes = [IsAuthenticated]
 
@@ -232,7 +234,7 @@ class TopAlbumsAnalyticsView(APIView):
         result = get_or_set_cached_metric(cache_key, ttl, compute)
         return Response(result, status=status.HTTP_200_OK)
 
-class WeeklyComparisonAnalyticsView(APIView):
+class WeeklyComparisonAnalyticsView(SpotifyFeatureContainmentMixin, APIView):
     """API so sanh xu huong luot nghe thich ung theo ky (Tuan / Thang / Nam) voi ky truoc."""
     permission_classes = [IsAuthenticated]
 

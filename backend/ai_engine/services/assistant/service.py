@@ -10,6 +10,11 @@ import logging
 import os
 import re
 from django.conf import settings
+from config.containment import (
+    SpotifyContainmentError,
+    ensure_llm_egress_allowed,
+    ensure_spotify_feature_allowed,
+)
 
 from ai_engine.services.llm_client import (
     OpenAICompatibleClient,
@@ -356,6 +361,8 @@ class HybridAssistantService:
     """Service dieu phoi MusicTrack Assistant cho ca Music Insights va Website Support."""
 
     def _try_openai_compatible_music(self, messages: list[dict[str, str]]) -> tuple[str | None, str, str]:
+        """Gọi OpenAI-compatible cho trợ lý âm nhạc khi cờ chặn đang tắt."""
+        ensure_llm_egress_allowed()
         config = get_openai_compatible_config()
         if not config.is_configured:
             return None, "", ""
@@ -372,13 +379,19 @@ class HybridAssistantService:
                     txt = strip_reasoning_blocks(res.choices[0].message.content or "")
                     if txt:
                         return txt, "openai_compatible", model_name
+                except SpotifyContainmentError:
+                    raise
                 except Exception as exc:
-                    logger.warning("Assistant OpenAI-compatible %s that bai: %s", model_name, exc)
+                    logger.warning("Assistant OpenAI-compatible %s that bai: %s", model_name, type(exc).__name__)
+        except SpotifyContainmentError:
+            raise
         except Exception as exc:
-            logger.warning("Khong the khoi tao OpenAI-compatible client: %s", exc)
+            logger.warning("Khong the khoi tao OpenAI-compatible client: %s", type(exc).__name__)
         return None, "", ""
 
     def _try_groq_music(self, messages: list[dict[str, str]]) -> tuple[str | None, str, str]:
+        """Gọi Groq cho trợ lý âm nhạc khi cờ chặn đang tắt."""
+        ensure_llm_egress_allowed()
         groq_key = getattr(settings, "GROQ_API_KEY", None) or os.getenv("GROQ_API_KEY")
         if not groq_key:
             return None, "", ""
@@ -401,13 +414,19 @@ class HybridAssistantService:
                     txt = strip_reasoning_blocks(res.choices[0].message.content or "")
                     if txt:
                         return txt, "groq", model_name
+                except SpotifyContainmentError:
+                    raise
                 except Exception as exc:
-                    logger.warning("Assistant Groq %s that bai: %s", model_name, exc)
+                    logger.warning("Assistant Groq %s that bai: %s", model_name, type(exc).__name__)
+        except SpotifyContainmentError:
+            raise
         except Exception as exc:
-            logger.warning("Khong the khoi tao Groq client: %s", exc)
+            logger.warning("Khong the khoi tao Groq client: %s", type(exc).__name__)
         return None, "", ""
 
     def _try_gemini_music(self, user_payload: str) -> tuple[str | None, str, str]:
+        """Gọi Google Gemini cho trợ lý âm nhạc khi cờ chặn đang tắt."""
+        ensure_llm_egress_allowed()
         gemini_key = getattr(settings, "GEMINI_API_KEY", None) or os.getenv("GEMINI_API_KEY")
         if not gemini_key:
             return None, "", ""
@@ -426,10 +445,14 @@ class HybridAssistantService:
                     txt = strip_reasoning_blocks(getattr(res, "text", "") or "")
                     if txt:
                         return txt, "gemini", gem_model
+                except SpotifyContainmentError:
+                    raise
                 except Exception as exc:
-                    logger.warning("Assistant Gemini %s that bai: %s", gem_model, exc)
+                    logger.warning("Assistant Gemini %s that bai: %s", gem_model, type(exc).__name__)
+        except SpotifyContainmentError:
+            raise
         except Exception as exc:
-            logger.warning("Khong the khoi tao Gemini client: %s", exc)
+            logger.warning("Khong the khoi tao Gemini client: %s", type(exc).__name__)
         return None, "", ""
 
     def _synthesize_music_with_llm_and_ops(
@@ -536,7 +559,8 @@ class HybridAssistantService:
         top_k: int = 5,
         use_cache: bool = True,
     ) -> AssistantQueryResult:
-        """Xu ly mot luot hoi dap hoan chinh voi co lap User Scope va 2 lop Session Memory."""
+        """Xử lý lượt hỏi đáp hoàn chỉnh cô lập theo user khi cờ chặn đang tắt."""
+        ensure_spotify_feature_allowed()
         if not user or not getattr(user, "is_authenticated", False):
             raise ValueError("Yêu cầu đăng nhập hợp lệ.")
 

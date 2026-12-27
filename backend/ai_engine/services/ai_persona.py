@@ -27,6 +27,11 @@ from analytics.services.calculations import (
     get_listening_heatmap,
 )
 from ai_engine.models import AIMusicPersona
+from config.containment import (
+    SpotifyContainmentError,
+    ensure_llm_egress_allowed,
+    ensure_spotify_feature_allowed,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -51,7 +56,8 @@ Lưu ý quan trọng: Tuyệt đối không dùng số cố định mẫu. Hãy 
 """
 
 def extract_user_music_context(user, period_type: str = 'monthly') -> dict:
-    """Tong hop ngu canh thong ke am nhac cua nguoi dung tu module analytics."""
+    """Tổng hợp ngữ cảnh thống kê âm nhạc của người dùng khi cờ chặn đang tắt."""
+    ensure_spotify_feature_allowed()
     range_mapping = {
         'weekly': '7d',
         'monthly': '30d',
@@ -92,7 +98,8 @@ def extract_user_music_context(user, period_type: str = 'monthly') -> dict:
     }
 
 def call_openai_compatible_inference(context_dict: dict) -> tuple[dict, str]:
-    """Goi endpoint OpenAI-compatible (DeepSeek, Ollama, vLLM, Proxy) qua cau hinh .env."""
+    """Gọi endpoint OpenAI-compatible khi cờ chặn đang tắt, không nuốt lỗi chặn."""
+    ensure_llm_egress_allowed()
     config = get_openai_compatible_config()
     if not config.is_configured:
         raise ValueError("LLM_BASE_URL hoac LLM_MODEL chua duoc thiet lap.")
@@ -121,6 +128,8 @@ def call_openai_compatible_inference(context_dict: dict) -> tuple[dict, str]:
             parsed_json = extract_json_object(response_text)
             suffix = " (backup)" if idx > 0 else ""
             return parsed_json, f"openai_compatible:{model_name}{suffix}"
+        except SpotifyContainmentError:
+            raise
         except Exception as e:
             last_error = e
             err_msg = str(e)
@@ -134,7 +143,8 @@ def call_openai_compatible_inference(context_dict: dict) -> tuple[dict, str]:
 
 
 def call_groq_inference(context_dict: dict) -> tuple[dict, str]:
-    """Goi Groq API voi kien truc cascading: Thu primary truoc, neu rate limit thi chuyen sang backup."""
+    """Gọi Groq API theo kiến trúc cascading khi cờ chặn đang tắt."""
+    ensure_llm_egress_allowed()
     groq_api_key = getattr(settings, 'GROQ_API_KEY', '') or os.getenv('GROQ_API_KEY', '')
     if not groq_api_key:
         raise ValueError("GROQ_API_KEY khong duoc thiet lap.")
@@ -169,6 +179,8 @@ def call_groq_inference(context_dict: dict) -> tuple[dict, str]:
             response_text = chat_completion.choices[0].message.content or ""
             parsed_json = extract_json_object(response_text)
             return parsed_json, f"groq:{model_name}"
+        except SpotifyContainmentError:
+            raise
         except Exception as e:
             last_error = e
             err_msg = str(e)
@@ -181,7 +193,8 @@ def call_groq_inference(context_dict: dict) -> tuple[dict, str]:
     raise last_error or RuntimeError("Groq inference that bai tren tat ca cac model.")
 
 def call_gemini_inference(context_dict: dict) -> tuple[dict, str]:
-    """Goi Google Gemini API lam kenh du phong fallback."""
+    """Gọi Google Gemini API dự phòng khi cờ chặn đang tắt."""
+    ensure_llm_egress_allowed()
     gemini_key = getattr(settings, 'GEMINI_API_KEY', '') or os.getenv('GEMINI_API_KEY', '')
     if not gemini_key:
         raise ValueError("GEMINI_API_KEY khong duoc thiet lap.")
@@ -258,7 +271,8 @@ def generate_heuristic_persona(context_dict: dict) -> tuple[dict, str]:
     return result, "heuristic:rule-engine"
 
 def generate_and_save_persona(user, period_type: str = 'monthly') -> AIMusicPersona:
-    """Tong hop ngu canh, goi AI Engine theo thu tu uu tien va luu vao co so du lieu."""
+    """Tổng hợp ngữ cảnh, gọi AI Engine theo thứ tự ưu tiên và lưu DB khi cờ chặn tắt."""
+    ensure_spotify_feature_allowed()
     context_dict = extract_user_music_context(user, period_type)
     persona_data = None
     provider_info = "unknown"
@@ -286,8 +300,10 @@ def generate_and_save_persona(user, period_type: str = 'monthly') -> AIMusicPers
             persona_data, provider_info = runner(context_dict)
             logger.info(f"Persona ({provider_key}) generated successfully for user {user.username}")
             break
+        except SpotifyContainmentError:
+            raise
         except Exception as exc:
-            logger.warning(f"Persona ({provider_key}) inference failed: {exc}")
+            logger.warning(f"Persona ({provider_key}) inference failed: {type(exc).__name__}")
 
     if persona_data is None:
         persona_data, provider_info = generate_heuristic_persona(context_dict)
