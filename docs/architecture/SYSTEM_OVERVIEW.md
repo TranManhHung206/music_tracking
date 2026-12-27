@@ -34,15 +34,17 @@
 ## 2. Ranh Giới Module & Luồng Dữ Liệu Chính (`as-built`)
 
 ### 2.1. Xác Thực & Người Dùng (`backend/users/`)
-- **Luồng OAuth (`as-built`):** `/api/users/spotify/login/` khởi tạo state -> `/api/users/spotify/callback/` đổi token Spotify, mã hóa `access_token` và `refresh_token` bằng Fernet (`FERNET_SECRET_KEY`), kích hoạt nền `_dispatch_initial_sync(user)` qua daemon thread, và redirect về Frontend kèm `exchange_code` dùng một lần -> Frontend gọi `POST /api/users/spotify/exchange/` nhận DRF Token.
+- **Luồng OAuth (`as-built`):** `/api/users/spotify/login/` khởi tạo state với scope tối thiểu `user-read-recently-played` -> `/api/users/spotify/callback/` đổi token Spotify (không lộ body phản hồi lỗi), giữ nguyên `email`/`country` cũ nếu `/v1/me` không trả về, mã hóa `access_token` và `refresh_token` bằng Fernet (`FERNET_SECRET_KEY`), chỉ kích hoạt nền `_dispatch_initial_sync(user)` khi `SPOTIFY_CONTAINMENT_ENABLED` tắt, và redirect về Frontend kèm `exchange_code` dùng một lần -> Frontend gọi `POST /api/users/spotify/exchange/` nhận DRF Token. `refresh_spotify_tokens` dùng UPDATE có điều kiện theo `is_sync_active=True` và `encrypted_refresh_token` ban đầu; `get_spotify_session` dùng `User-Agent: MusicTrack/1.0`.
 - **Lưu ý `target` (`M3`):** Chuyển `exchange_code` consume sang atomic operation trên supported store (`M3-S1.3`), hoàn thiện semantics `logout/` (`D04`, `M3-S1.4`), và chuyển sync ban đầu sang worker post-commit (`M3-S2.1`).
 
 ### 2.2. Thu Thập & Làm Giàu Lịch Sử Nghe (`backend/tracker/`)
-- `POST /api/tracker/sync/` và các tác vụ Celery/management commands thu thập `Recently Played`, chống trùng bằng ràng buộc `(user, played_at)` trên `ListeningHistory`, hỗ trợ làm giàu thuộc tính âm thanh (`audio_dsp.py`) có trường `Track.features_source`.
+- `SPOTIFY_CONTAINMENT_ENABLED` (mặc định bật tại `backend/config/containment.py`, chỉ `false`/`0` mới tắt) khóa đồng bộ Spotify, làm giàu Deezer/iTunes, ước lượng heuristic và làm rỗng `CELERY_BEAT_SCHEDULE`. Đây là biện pháp giảm rủi ro tạm thời (`SPC-WP01` lát 1a).
+- Endpoint `/v1/audio-features` đã bị gỡ vĩnh viễn (`features_source="spotify"` của dữ liệu cũ được giữ nguyên). HTTP 429 có lý do `QUOTA_EXCEEDED` ném `SpotifyQuotaExceededError` (dừng ngay, không retry/sleep; `ManualSyncView` trả 429 `SPOTIFY_QUOTA_EXCEEDED`).
+- `POST /api/tracker/sync/` trả HTTP 503 (`code: "SPOTIFY_CONTAINMENT"`) khi cờ bật; khi cờ tắt, các tác vụ/CLI chỉ chọn hồ sơ `is_sync_active=True`, kiểm tra lại trạng thái DB trước mỗi giai đoạn mạng/ghi lịch sử và xóa cache analytics nếu đã ghi `ListeningHistory`.
 - **Lưu ý `target` (`M3`):** Chuẩn hóa identity, deduplication, retry và concurrency đa worker (`D06`, `M3-S2.2`).
 
 ### 2.3. Phân Tích & Bộ Nhớ Đệm (`backend/analytics/`)
-- Hỗ trợ chu kỳ lịch cố định (`week`/`month`/`year`), tính tổng hợp ORM cấp DB, dùng versioned cache (`analytics_ver:{user_id}` trong `caching.py`) và bộ lọc `vietnamese_artist.csv` (`is_vpop`).
+- Hỗ trợ chu kỳ lịch cố định (`week`/`month`/`year`), tính tổng hợp ORM cấp DB, dùng versioned cache (`analytics_ver:{user_id}` trong `caching.py`) và bộ lọc `vietnamese_artist.csv` (`is_vpop`). Khi `SPOTIFY_CONTAINMENT_ENABLED` bật, `register_unclassified_artists_batch` trả `0` trước khi thay đổi bộ nhớ hoặc tạo/ghi CSV, và lệnh `sync_missing_artists_to_csv` thoát ngay.
 - **Lưu ý `target` (`M3` / `M6`):** Kiểm chứng timezone trong cache key và freshness cross-module (`D07`, `D08`, `M3-S2.3`–`S2.6`); `/api/analytics/bar-chart-race/` đang ở trạng thái legacy chờ gỡ bỏ theo `G-D04` (`M6-LEGACY`).
 
 ### 2.4. AI Engine & Codebase RAG (`backend/ai_engine/`)

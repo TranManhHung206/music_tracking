@@ -6,10 +6,11 @@ Cung cap logic thu thap Recently Played tu Spotify API, deduplication 2 tang, va
 from datetime import datetime, timedelta, timezone as dt_timezone
 import logging
 import time
-import requests
 from django.utils import timezone
 from django.db import transaction
 
+from config.containment import SpotifyContainmentError, ensure_spotify_sync_allowed
+from users.models import SpotifyProfile
 from users.services.spotify_auth import (
     SpotifyAuthError,
     get_spotify_session,
@@ -27,9 +28,71 @@ class SpotifyUpstreamError(RuntimeError):
     pass
 
 
+class SpotifyQuotaExceededError(Exception):
+    """Ngoại lệ khi Spotify trả HTTP 429 với lý do QUOTA_EXCEEDED, không được retry."""
+
+    code = "SPOTIFY_QUOTA_EXCEEDED"
+
+    def __init__(self, message: str | None = None):
+        """Khởi tạo ngoại lệ hết quota kèm thông báo tiếng Việt rõ nghĩa."""
+        super().__init__(
+            message
+            or "Ứng dụng đã chạm hạn mức gọi API Spotify (Quota Exceeded)."
+        )
+
+
 SPOTIFY_RECENTLY_PLAYED_URL = "https://api.spotify.com/v1/me/player/recently-played"
-SPOTIFY_AUDIO_FEATURES_URL = "https://api.spotify.com/v1/audio-features"
 SPOTIFY_ARTIST_URL = "https://api.spotify.com/v1/artists"
+
+
+def _is_quota_marker(value: object) -> bool:
+    """Kiểm tra giá trị chuỗi có đúng mã QUOTA_EXCEEDED hay không."""
+    return isinstance(value, str) and value.strip().upper() == "QUOTA_EXCEEDED"
+
+
+def is_spotify_quota_exceeded(response) -> bool:
+    """Nhận diện HTTP 429 hết quota mà không ném lỗi khi body không phải JSON."""
+    if getattr(response, "status_code", None) != 429:
+        return False
+    try:
+        payload = response.json()
+    except Exception:
+        return False
+    if not isinstance(payload, dict):
+        return False
+    if _is_quota_marker(payload.get("reason")):
+        return True
+    err_obj = payload.get("error")
+    if _is_quota_marker(err_obj):
+        return True
+    if isinstance(err_obj, dict):
+        return _is_quota_marker(err_obj.get("reason")) or _is_quota_marker(err_obj.get("error"))
+    return False
+
+
+def _is_profile_sync_active_in_db(profile) -> bool:
+    """Kiểm tra cờ is_sync_active mới nhất trong DB cho hồ sơ Spotify."""
+    if not profile or profile.pk is None:
+        return False
+    return SpotifyProfile.objects.filter(pk=profile.pk, is_sync_active=True).exists()
+
+
+def _invalidate_analytics_cache_safe(user_id: int) -> None:
+    """Xóa cache thống kê của người dùng an toàn, bỏ qua lỗi cache nếu có."""
+    try:
+        from analytics.services.caching import invalidate_user_analytics_cache
+
+        invalidate_user_analytics_cache(user_id)
+    except Exception:
+        pass
+
+
+def _parse_retry_after_seconds(raw_value: object, default: int = 5) -> int:
+    """Phân tích giá trị Retry-After sang số nguyên không âm an toàn."""
+    try:
+        return max(0, int(str(raw_value).strip()))
+    except (TypeError, ValueError):
+        return default
 
 def parse_iso_datetime(iso_str: str) -> datetime:
     """Chuyen doi chuoi ISO 8601 tu Spotify ve datetime object co timezone."""
@@ -37,7 +100,8 @@ def parse_iso_datetime(iso_str: str) -> datetime:
     return datetime.fromisoformat(clean_str)
 
 def fetch_recently_played_from_api(access_token: str, after_ms: int = None, limit: int = 50, profile=None) -> dict:
-    """Goi API Spotify lay 50 bai hat gan nhat; tu dong refresh token 1 lan neu gap HTTP 401."""
+    """Gọi Spotify lấy 50 bài gần nhất, tự refresh khi 401 và phân biệt lỗi hết quota."""
+    ensure_spotify_sync_allowed("fetch_recently_played_from_api")
     headers = {"Authorization": f"Bearer {access_token}"}
     params = {"limit": min(limit, 50)}
     if after_ms:
@@ -52,6 +116,8 @@ def fetch_recently_played_from_api(access_token: str, after_ms: int = None, limi
         response = session.get(SPOTIFY_RECENTLY_PLAYED_URL, headers=headers, params=params, timeout=(10, 20))
 
     if response.status_code == 429:
+        if is_spotify_quota_exceeded(response):
+            raise SpotifyQuotaExceededError()
         retry_after = response.headers.get("Retry-After", "60")
         raise RuntimeError(f"SPOTIFY_RATE_LIMIT:{retry_after}")
     if response.status_code == 401:
@@ -63,26 +129,9 @@ def fetch_recently_played_from_api(access_token: str, after_ms: int = None, limi
 
     return response.json()
 
-def fetch_audio_features_from_api(access_token: str, track_spotify_ids: list[str]) -> list[dict]:
-    """Goi API Spotify de lay Audio Features cho danh sach track IDs (toi da 100 tracks/request)."""
-    if not track_spotify_ids:
-        return []
-
-    headers = {"Authorization": f"Bearer {access_token}"}
-    ids_param = ",".join(track_spotify_ids[:100])
-    session = get_spotify_session()
-    response = session.get(SPOTIFY_AUDIO_FEATURES_URL, headers=headers, params={"ids": ids_param}, timeout=(10, 20))
-    if response.status_code == 429:
-        retry_after = response.headers.get("Retry-After", "60")
-        raise RuntimeError(f"SPOTIFY_RATE_LIMIT:{retry_after}")
-    if response.status_code != 200:
-        return []
-
-    data = response.json()
-    return [item for item in data.get("audio_features", []) if item is not None]
-
 def fetch_artist_from_spotify_api(access_token: str, artist_spotify_id: str, profile=None) -> dict | None:
-    """Goi API Spotify de lay thong tin chi tiet mot nghe si qua ID rieng."""
+    """Gọi Spotify lấy thông tin nghệ sĩ, dừng ngay khi cờ chặn bật hoặc hết quota."""
+    ensure_spotify_sync_allowed("fetch_artist_from_spotify_api")
     if not artist_spotify_id:
         return None
     url = f"{SPOTIFY_ARTIST_URL}/{artist_spotify_id}"
@@ -91,32 +140,44 @@ def fetch_artist_from_spotify_api(access_token: str, artist_spotify_id: str, pro
     try:
         response = session.get(url, headers=headers, timeout=(10, 15))
         if response.status_code == 429:
-            retry_after = int(response.headers.get("Retry-After", "5"))
+            if is_spotify_quota_exceeded(response):
+                raise SpotifyQuotaExceededError()
+            retry_after = _parse_retry_after_seconds(response.headers.get("Retry-After", "5"), default=5)
             time.sleep(retry_after)
             response = session.get(url, headers=headers, timeout=(10, 15))
+            if response.status_code == 429 and is_spotify_quota_exceeded(response):
+                raise SpotifyQuotaExceededError()
         elif response.status_code == 401 and profile:
             new_token = get_valid_access_token(profile)
             headers = {"Authorization": f"Bearer {new_token}"}
             response = session.get(url, headers=headers, timeout=(10, 15))
+            if response.status_code == 429 and is_spotify_quota_exceeded(response):
+                raise SpotifyQuotaExceededError()
         if response.status_code == 200:
             return response.json()
+    except (SpotifyContainmentError, SpotifyQuotaExceededError):
+        raise
     except Exception:
         pass
     return None
 
 def sync_artist_images_from_spotify(user=None, limit: int = None, force: bool = False) -> dict:
-    """Dong bo avatar chinh chu tu Spotify Web API cho cac nghe si theo spotify_id."""
+    """Đồng bộ ảnh nghệ sĩ từ Spotify cho hồ sơ đang active và dừng ngay khi gặp lỗi chặn/quota."""
+    ensure_spotify_sync_allowed("sync_artist_images_from_spotify")
     from users.models import User
 
     if user is None:
         user = User.objects.filter(spotify_profile__isnull=False, spotify_profile__is_sync_active=True).first()
-        if not user:
-            user = User.objects.filter(spotify_profile__isnull=False).first()
 
-    if not user or not hasattr(user, 'spotify_profile') or not user.spotify_profile:
-        return {"total_checked": 0, "updated_count": 0, "skipped_count": 0, "error": "Khong tim thay profile Spotify"}
+    profile = getattr(user, 'spotify_profile', None) if user else None
+    if not profile or not _is_profile_sync_active_in_db(profile):
+        return {
+            "total_checked": 0,
+            "updated_count": 0,
+            "skipped_count": 0,
+            "error": "Không tìm thấy profile Spotify đang bật đồng bộ.",
+        }
 
-    profile = user.spotify_profile
     access_token = get_valid_access_token(profile)
 
     qs = Artist.objects.filter(spotify_id__isnull=False).exclude(spotify_id='')
@@ -130,33 +191,33 @@ def sync_artist_images_from_spotify(user=None, limit: int = None, force: bool = 
     updated_count = 0
     skipped_count = 0
 
-    for artist in artists_to_sync:
-        data = fetch_artist_from_spotify_api(access_token, artist.spotify_id, profile=profile)
-        if data:
-            images = data.get("images", [])
-            genres = data.get("genres", [])
-            fields_to_update = []
-            if images and images[0].get("url"):
-                artist.image_url = images[0]["url"]
-                fields_to_update.append("image_url")
-            if genres and not artist.genres:
-                artist.genres = genres
-                fields_to_update.append("genres")
-            if fields_to_update:
-                artist.save(update_fields=fields_to_update)
-                updated_count += 1
+    try:
+        for artist in artists_to_sync:
+            ensure_spotify_sync_allowed("sync_artist_images_from_spotify")
+            if not _is_profile_sync_active_in_db(profile):
+                break
+            data = fetch_artist_from_spotify_api(access_token, artist.spotify_id, profile=profile)
+            if data:
+                images = data.get("images", [])
+                genres = data.get("genres", [])
+                fields_to_update = []
+                if images and images[0].get("url"):
+                    artist.image_url = images[0]["url"]
+                    fields_to_update.append("image_url")
+                if genres and not artist.genres:
+                    artist.genres = genres
+                    fields_to_update.append("genres")
+                if fields_to_update:
+                    artist.save(update_fields=fields_to_update)
+                    updated_count += 1
+                else:
+                    skipped_count += 1
             else:
                 skipped_count += 1
-        else:
-            skipped_count += 1
-        time.sleep(0.05)
-
-    if updated_count > 0:
-        try:
-            from analytics.services.caching import invalidate_user_analytics_cache
-            invalidate_user_analytics_cache(user.id)
-        except Exception:
-            pass
+            time.sleep(0.05)
+    finally:
+        if updated_count > 0:
+            _invalidate_analytics_cache_safe(user.id)
 
     return {
         "total_checked": len(artists_to_sync),
@@ -165,7 +226,8 @@ def sync_artist_images_from_spotify(user=None, limit: int = None, force: bool = 
     }
 
 def ingest_recently_played_payload(user, payload: dict) -> dict:
-    """Xu ly du lieu payload tu Spotify: phan tach thuc the, deduplicate va bulk_create vao DB."""
+    """Xử lý payload Spotify: tách thực thể, khử trùng 2 tầng và bulk_create vào DB."""
+    ensure_spotify_sync_allowed("ingest_recently_played_payload")
     items = payload.get("items", [])
     if not items:
         return {"scrobbled_count": 0, "tracks_processed": 0}
@@ -348,49 +410,42 @@ def estimate_track_audio_features(track: Track) -> dict:
         "tempo": round(tempo, 1),
     }
 
-def sync_audio_features_for_unsynced_tracks(access_token: str, limit: int = 50) -> int:
-    """Dong bo cac chi so Audio Features (valence, energy, danceability, v.v.) cho cac bai hat chua co."""
+def sync_audio_features_for_unsynced_tracks(access_token: str = "", limit: int = 50) -> int:
+    """Đồng bộ Audio Features trực tiếp qua luồng DSP khi cờ chặn tắt (đã bỏ endpoint cũ)."""
+    ensure_spotify_sync_allowed("sync_audio_features_for_unsynced_tracks")
     unsynced_tracks = list(Track.objects.filter(features_synced=False)[:limit])
     if not unsynced_tracks:
         return 0
 
-    track_id_map = {t.spotify_id: t for t in unsynced_tracks}
-    features_list = fetch_audio_features_from_api(access_token, list(track_id_map.keys()))
+    from tracker.services.audio_dsp import enrich_track_with_dsp_and_artwork
 
     updated_count = 0
-    fetched_ids = set()
-
-    for feat in features_list:
-        sp_id = feat.get("id")
-        if sp_id in track_id_map:
-            fetched_ids.add(sp_id)
-            t = track_id_map[sp_id]
-            t.danceability = float(feat.get("danceability", 0.0))
-            t.energy = float(feat.get("energy", 0.0))
-            t.valence = float(feat.get("valence", 0.0))
-            t.acousticness = float(feat.get("acousticness", 0.0))
-            t.tempo = float(feat.get("tempo", 0.0))
-            t.features_synced = True
-            t.features_source = "spotify"
-            t.save(update_fields=["danceability", "energy", "valence", "acousticness", "tempo", "features_synced", "features_source"])
-            updated_count += 1
-
-    # Neu Spotify tra ve 403 hoac rong, tu dong ap dung Audio DSP trich xuat song am 30s va dong bo anh HD
-    from tracker.services.audio_dsp import enrich_track_with_dsp_and_artwork
-    for sp_id, t in track_id_map.items():
-        if sp_id not in fetched_ids:
-            enrich_track_with_dsp_and_artwork(t, sync_artist_image=True)
-            updated_count += 1
+    for track in unsynced_tracks:
+        ensure_spotify_sync_allowed("sync_audio_features_for_unsynced_tracks")
+        enrich_track_with_dsp_and_artwork(track, sync_artist_image=True)
+        updated_count += 1
 
     return updated_count
 
 def sync_user_recently_played_pipeline(user) -> dict:
-    """Pipeline hoan chinh: lay token hop le, tinh cursor, fetch Spotify, ingest va sync features."""
-    profile = getattr(user, 'spotify_profile', None)
+    """Pipeline đồng bộ lịch sử nghe nhạc, kiểm tra cờ chặn và trạng thái kết nối từng bước."""
+    ensure_spotify_sync_allowed("sync_user_recently_played_pipeline")
+    profile = SpotifyProfile.objects.filter(user=user).first()
     if not profile or not profile.is_sync_active:
-        return {"status": "skipped", "reason": "Sync inactive hoac chua lien ket Spotify profile."}
+        return {"status": "skipped", "reason": "Sync inactive hoặc chưa liên kết Spotify profile."}
+
+    def _assert_can_continue() -> bool:
+        """Kiểm tra cờ chặn và trạng thái is_sync_active mới nhất trong DB trước mỗi bước."""
+        ensure_spotify_sync_allowed("sync_user_recently_played_pipeline")
+        return _is_profile_sync_active_in_db(profile)
+
+    if not _assert_can_continue():
+        return {"status": "skipped", "reason": "Người dùng đã ngắt kết nối Spotify."}
 
     access_token = get_valid_access_token(profile)
+
+    if not _assert_can_continue():
+        return {"status": "skipped", "reason": "Người dùng đã ngắt kết nối Spotify."}
 
     now = timezone.now()
     one_day_ago = now - timedelta(days=1)
@@ -403,8 +458,10 @@ def sync_user_recently_played_pipeline(user) -> dict:
 
     total_scrobbled = 0
     sync_mode = "latest_50"
+    history_written = False
+    cache_invalidated = False
 
-    # Neu co ban ghi cuoi cung trong DB va thuoc 1 ngay gan nhat: cap nhat tiep tu moc do
+    # Nếu có bản ghi cuối cùng trong DB thuộc 1 ngày gần nhất: cập nhật tiếp từ mốc đó.
     if last_played and last_played >= one_day_ago:
         sync_mode = "from_last_played"
         after_ms = int(last_played.timestamp() * 1000)
@@ -412,10 +469,15 @@ def sync_user_recently_played_pipeline(user) -> dict:
         items = payload.get("items", [])
 
         if items:
+            if not _assert_can_continue():
+                return {"status": "skipped", "reason": "Người dùng đã ngắt kết nối Spotify trước khi ghi dữ liệu."}
             ingest_res = ingest_recently_played_payload(user, payload)
-            total_scrobbled += ingest_res.get("scrobbled_count", 0)
+            scrobbled = ingest_res.get("scrobbled_count", 0)
+            total_scrobbled += scrobbled
+            if scrobbled > 0:
+                history_written = True
 
-            # Phat hien khoang trong du lieu do Spotify gioi han 50 bai (Gap Detection)
+            # Phát hiện khoảng trống dữ liệu do Spotify giới hạn 50 bài.
             if len(items) == 50:
                 try:
                     oldest_item_time = parse_iso_datetime(items[-1]["played_at"])
@@ -430,41 +492,66 @@ def sync_user_recently_played_pipeline(user) -> dict:
                 except Exception as gap_err:
                     logger.debug(f"Gap detection check error: {gap_err}")
         else:
-            # Fallback kiem tra 50 bai gan nhat (khong after) de chong lech dong ho may chu
+            # Fallback kiểm tra 50 bài gần nhất (không after) để chống lệch đồng hồ máy chủ.
+            if not _assert_can_continue():
+                return {"status": "skipped", "reason": "Người dùng đã ngắt kết nối Spotify."}
             fallback_payload = fetch_recently_played_from_api(access_token, after_ms=None, limit=50, profile=profile)
+            if not _assert_can_continue():
+                return {"status": "skipped", "reason": "Người dùng đã ngắt kết nối Spotify trước khi ghi dữ liệu."}
             fallback_ingest = ingest_recently_played_payload(user, fallback_payload)
-            total_scrobbled += fallback_ingest.get("scrobbled_count", 0)
+            scrobbled = fallback_ingest.get("scrobbled_count", 0)
+            total_scrobbled += scrobbled
+            if scrobbled > 0:
+                history_written = True
     else:
-        # Mac dinh lay 50 bai gan nhat (khi DB chua co hoac ban ghi cuoi da qua 1 ngay)
+        # Mặc định lấy 50 bài gần nhất khi DB chưa có hoặc bản ghi cuối đã quá 1 ngày.
         sync_mode = "latest_50"
         payload = fetch_recently_played_from_api(access_token, after_ms=None, limit=50, profile=profile)
+        if not _assert_can_continue():
+            return {"status": "skipped", "reason": "Người dùng đã ngắt kết nối Spotify trước khi ghi dữ liệu."}
         ingest_res = ingest_recently_played_payload(user, payload)
-        total_scrobbled += ingest_res.get("scrobbled_count", 0)
+        scrobbled = ingest_res.get("scrobbled_count", 0)
+        total_scrobbled += scrobbled
+        if scrobbled > 0:
+            history_written = True
 
-    # Cap nhat lai token neu buoc fetch vua refresh khi gap HTTP 401
-    access_token = profile.get_access_token() or access_token
-
-    # Dong bo Audio Features cho cac bai hat chua co features (toi da 100 tracks)
-    features_synced_count = sync_audio_features_for_unsynced_tracks(access_token, limit=100)
-
-    # Dong bo avatar chinh chu tu Spotify cho cac nghe si moi chua co anh (toi da 20 artists)
-    sync_artist_images_from_spotify(user=user, limit=20, force=False)
-
-    # Xoa cache thong ke cu de dam bao dashboard phan anh du lieu moi nhat
     try:
-        from analytics.services.caching import invalidate_user_analytics_cache
-        invalidate_user_analytics_cache(user.id)
-    except Exception:
-        pass
+        # Cập nhật lại token nếu bước fetch vừa refresh khi gặp HTTP 401.
+        access_token = profile.get_access_token() or access_token
 
-    # Cap nhat moc thoi gian sync
-    profile.last_synced_at = timezone.now()
-    profile.save(update_fields=["last_synced_at", "updated_at"])
+        if not _assert_can_continue():
+            return {"status": "skipped", "reason": "Người dùng đã ngắt kết nối Spotify."}
 
-    return {
-        "status": "success",
-        "sync_mode": sync_mode,
-        "scrobbled_count": total_scrobbled,
-        "features_synced_count": features_synced_count,
-        "last_synced_at": profile.last_synced_at.isoformat(),
-    }
+        # Đồng bộ Audio Features cho các bài hát chưa có features qua luồng DSP.
+        features_synced_count = sync_audio_features_for_unsynced_tracks(access_token, limit=100)
+
+        if not _assert_can_continue():
+            return {"status": "skipped", "reason": "Người dùng đã ngắt kết nối Spotify."}
+
+        # Đồng bộ avatar từ Spotify cho các nghệ sĩ mới chưa có ảnh.
+        sync_artist_images_from_spotify(user=user, limit=20, force=False)
+
+        ensure_spotify_sync_allowed("sync_user_recently_played_pipeline")
+        now_ts = timezone.now()
+        updated_rows = SpotifyProfile.objects.filter(
+            pk=profile.pk, is_sync_active=True
+        ).update(last_synced_at=now_ts, updated_at=now_ts)
+        if updated_rows == 0:
+            return {"status": "skipped", "reason": "Người dùng đã ngắt kết nối Spotify trong quá trình đồng bộ."}
+        profile.last_synced_at = now_ts
+        profile.updated_at = now_ts
+
+        _invalidate_analytics_cache_safe(user.id)
+        cache_invalidated = True
+
+        return {
+            "status": "success",
+            "sync_mode": sync_mode,
+            "scrobbled_count": total_scrobbled,
+            "features_synced_count": features_synced_count,
+            "last_synced_at": profile.last_synced_at.isoformat(),
+        }
+    finally:
+        # Đảm bảo xóa cache analytics nếu lịch sử nghe đã được ghi dù giai đoạn sau bị dừng.
+        if history_written and not cache_invalidated:
+            _invalidate_analytics_cache_safe(user.id)

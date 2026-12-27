@@ -14,6 +14,10 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 import dj_database_url
+from config.containment import (
+    build_celery_beat_schedule,
+    parse_spotify_containment_flag,
+)
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -227,13 +231,11 @@ CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_SERIALIZER = 'json'
 CELERY_TIMEZONE = TIME_ZONE
 
-from celery.schedules import crontab
-CELERY_BEAT_SCHEDULE = {
-    'scrobble-active-users-every-15m': {
-        'task': 'tracker.tasks.scheduled_scrobble_all_users',
-        'schedule': crontab(minute='*/15'),
-    },
-}
+# Cờ chặn đồng bộ Spotify và làm giàu dữ liệu (mặc định bật để giảm rủi ro)
+SPOTIFY_CONTAINMENT_ENABLED = parse_spotify_containment_flag(
+    os.getenv('SPOTIFY_CONTAINMENT_ENABLED')
+)
+CELERY_BEAT_SCHEDULE = build_celery_beat_schedule(SPOTIFY_CONTAINMENT_ENABLED)
 
 # Cấu hình Caching (LocMem mặc định cho môi trường dev, Redis khi bật cờ USE_REDIS_CACHE)
 USE_REDIS_CACHE = os.getenv('USE_REDIS_CACHE', 'False').lower() in ('true', '1')

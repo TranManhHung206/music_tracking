@@ -6,6 +6,11 @@ import sys
 from django.core.management.base import BaseCommand
 from django.contrib.auth.models import User
 from django.db.models import Q
+from config.containment import (
+    SPOTIFY_CONTAINMENT_MESSAGE,
+    SpotifyContainmentError,
+    is_spotify_containment_enabled,
+)
 from tracker.models import Track
 from tracker.services.audio_dsp import enrich_track_with_dsp_and_artwork
 from analytics.services.caching import invalidate_user_analytics_cache
@@ -35,11 +40,16 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
-        # Cau hinh utf-8 cho stdout neu co the
+        """Làm giàu dữ liệu bài hát qua DSP, thoát ngay khi cờ chặn đang bật."""
+        # Cấu hình utf-8 cho stdout nếu có thể.
         try:
             sys.stdout.reconfigure(encoding='utf-8')
         except Exception:
             pass
+
+        if is_spotify_containment_enabled():
+            self.stdout.write(SPOTIFY_CONTAINMENT_MESSAGE)
+            return
 
         if options.get('force'):
             tracks_qs = Track.objects.all()
@@ -66,7 +76,11 @@ class Command(BaseCommand):
             except Exception:
                 self.stdout.write(f"[{idx}/{total_tracks}] Dang xu ly track_id={track.id}")
 
-            is_dsp_success = enrich_track_with_dsp_and_artwork(track, sync_artist_image=True)
+            try:
+                is_dsp_success = enrich_track_with_dsp_and_artwork(track, sync_artist_image=True)
+            except SpotifyContainmentError as e:
+                self.stdout.write(str(e))
+                break
             if is_dsp_success:
                 success_count += 1
                 self.stdout.write(f"  -> DSP Thanh cong: BPM={track.tempo}, Energy={track.energy}, Acoustic={track.acousticness}")

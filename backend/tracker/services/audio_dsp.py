@@ -12,6 +12,7 @@ import requests
 import librosa
 import numpy as np
 
+from config.containment import SpotifyContainmentError, ensure_spotify_sync_allowed
 from tracker.models import Track, Artist
 
 logger = logging.getLogger(__name__)
@@ -84,7 +85,8 @@ def load_audio_file(file_path: str, target_sr: int = 22050, duration: int = 30) 
         container.close()
 
 def discover_track_multimedia(title: str, artist_name: str) -> dict | None:
-    """Tim kiem doan preview 30s va anh nghe si qua Deezer va iTunes."""
+    """Tìm kiếm đoạn preview 30s và ảnh nghệ sĩ qua Deezer và iTunes khi cờ chặn tắt."""
+    ensure_spotify_sync_allowed("discover_track_multimedia")
     # 1. Deezer API (Uu tien so 1)
     try:
         query = f"{title} {artist_name}"
@@ -143,7 +145,8 @@ def discover_track_multimedia(title: str, artist_name: str) -> dict | None:
     return None
 
 def extract_dsp_features_from_preview(audio_url: str) -> dict:
-    """Tai 30s audio vao tempfile an toan tren Windows va phan tich song am bang librosa/PyAV."""
+    """Tải 30s audio vào tệp tạm an toàn và phân tích sóng âm khi cờ chặn tắt."""
+    ensure_spotify_sync_allowed("extract_dsp_features_from_preview")
     resp = requests.get(audio_url, timeout=10)
     if resp.status_code != 200:
         raise ValueError(f"Khong the tai stream audio: HTTP {resp.status_code}")
@@ -203,24 +206,27 @@ def extract_dsp_features_from_preview(audio_url: str) -> dict:
                 pass
 
 def enrich_track_with_dsp_and_artwork(track: Track, sync_artist_image: bool = True) -> bool:
-    """Phan tich am thanh that tu song am 30s va cap nhat anh nghe si HD cho ban ghi Track."""
+    """Phân tích âm thanh 30s và cập nhật ảnh nghệ sĩ, dừng ngay khi cờ chặn bật."""
+    ensure_spotify_sync_allowed("enrich_track_with_dsp_and_artwork")
     artist_names = [a.name for a in track.artists.all()]
     first_artist = artist_names[0] if artist_names else ""
 
     assets = discover_track_assets_safe(track.name, first_artist)
 
-    # 1. Cap nhat anh nghe si tu ben ngoai chi khi nghe si chua tung co anh va khong ghi de anh Spotify
+    # 1. Chỉ cập nhật ảnh nghệ sĩ từ bên ngoài khi chưa có ảnh và cờ chặn vẫn tắt.
     if sync_artist_image and assets and assets.get("artist_picture"):
         artist_pic = assets["artist_picture"]
         first_artist_obj = track.artists.first()
         if first_artist_obj and not first_artist_obj.image_url:
+            ensure_spotify_sync_allowed("enrich_track_with_dsp_and_artwork")
             first_artist_obj.image_url = artist_pic
             first_artist_obj.save(update_fields=["image_url"])
 
-    # 2. Trich xuat Audio Features tu song am 30s
+    # 2. Trích xuất Audio Features từ sóng âm 30s.
     if assets and assets.get("preview_url"):
         try:
             dsp_res = extract_dsp_features_from_preview(assets["preview_url"])
+            ensure_spotify_sync_allowed("enrich_track_with_dsp_and_artwork")
             track.danceability = dsp_res["danceability"]
             track.energy = dsp_res["energy"]
             track.valence = dsp_res["valence"]
@@ -230,10 +236,13 @@ def enrich_track_with_dsp_and_artwork(track: Track, sync_artist_image: bool = Tr
             track.features_source = "dsp_preview"
             track.save(update_fields=["danceability", "energy", "valence", "acousticness", "tempo", "features_synced", "features_source"])
             return True
+        except SpotifyContainmentError:
+            raise
         except Exception as e:
             logger.warning(f"Loi phan tich DSP cho track '{track.name}': {e}. Su dung fallback phỏng đoán.")
 
-    # 3. Fallback Heuristic phong doan neu khong tim thay link 30s hoac gap loi giai ma
+    # 3. Kiểm tra lại cờ chặn trước khi ước lượng heuristic và ghi DB.
+    ensure_spotify_sync_allowed("enrich_track_with_dsp_and_artwork")
     from tracker.services.ingestion import estimate_track_audio_features
     estimated = estimate_track_audio_features(track)
     track.danceability = estimated["danceability"]

@@ -8,8 +8,16 @@ import time
 import signal
 from datetime import datetime
 from django.core.management.base import BaseCommand
+from config.containment import (
+    SPOTIFY_CONTAINMENT_MESSAGE,
+    SpotifyContainmentError,
+    is_spotify_containment_enabled,
+)
 from users.models import SpotifyProfile
-from tracker.services.ingestion import sync_user_recently_played_pipeline
+from tracker.services.ingestion import (
+    SpotifyQuotaExceededError,
+    sync_user_recently_played_pipeline,
+)
 
 class Command(BaseCommand):
     help = "Chay daemon tu dong dong bo Spotify dinh ky ma khong can Redis hay Celery."
@@ -28,6 +36,7 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
+        """Khởi chạy vòng lặp đồng bộ tự động, thoát ngay khi cờ chặn đang bật."""
         interval_minutes = max(options['interval'], 1)
         run_once = options['once']
 
@@ -35,6 +44,10 @@ class Command(BaseCommand):
             sys.stdout.reconfigure(encoding='utf-8')
         except Exception:
             pass
+
+        if is_spotify_containment_enabled():
+            self.stdout.write(SPOTIFY_CONTAINMENT_MESSAGE)
+            return
 
         self.stdout.write(
             self.style.SUCCESS(
@@ -82,6 +95,13 @@ class Command(BaseCommand):
                             f"  - User '{user.username}': status={status_str}, "
                             f"new_tracks={scrobbled}, features={features}, mode={mode}"
                         )
+                    except SpotifyContainmentError as e:
+                        self.stdout.write(str(e))
+                        shutdown_requested = True
+                        break
+                    except SpotifyQuotaExceededError as e:
+                        self.stderr.write(f"  - Hết quota Spotify khi đồng bộ user '{user.username}': {e}")
+                        break
                     except Exception as e:
                         self.stderr.write(f"  - Loi khi dong bo user '{user.username}': {str(e)}")
 

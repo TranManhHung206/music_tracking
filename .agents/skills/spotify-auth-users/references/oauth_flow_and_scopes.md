@@ -32,11 +32,9 @@
 
 | Scope | Mục đích sử dụng | Bắt buộc |
 | :--- | :--- | :--- |
-| `user-read-recently-played` | Cào lịch sử nghe nhạc gần đây (Auto-Scrobble) | Có |
-| `user-top-read` | Lấy dữ liệu Top Tracks / Top Artists | Có |
-| `user-read-private` | Lấy thông tin tài khoản (quốc gia, loại tài khoản) | Có |
-| `user-read-email` | Lấy email liên kết để tạo tài khoản User | Có |
-| `user-read-playback-state` | Kiểm tra trạng thái đang phát nhạc (Tùy chọn) | Không |
+| `user-read-recently-played` | Cào lịch sử nghe nhạc gần đây (khi cờ chặn `SPOTIFY_CONTAINMENT_ENABLED` tắt) | Có |
+
+Các scope `user-top-read`, `user-read-private` và `user-read-email` đã được tạm rút từ `SPC-WP01` lát 1a; nếu cần lấy `/me/top` sẽ xin lại ở gói việc riêng sau này. Khi `/v1/me` không trả `email` hoặc `country`, callback giữ nguyên giá trị đang lưu.
 
 ---
 

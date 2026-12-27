@@ -23,6 +23,8 @@ os.environ["LLM_MODEL_BACKUP"] = ""
 os.environ["AI_MODEL_CUSTOM"] = ""
 os.environ["OPENAI_API_KEY"] = ""
 os.environ["OPENAI_BASE_URL"] = ""
+# Đặt cờ chặn tắt tường minh trong suite kiểm thử cũ; test mới dùng override_settings để bật.
+os.environ["SPOTIFY_CONTAINMENT_ENABLED"] = "false"
 
 # Chặn đọc .env ngay tại biên thư viện, không phụ thuộc biến môi trường thủ công.
 with patch("dotenv.load_dotenv", return_value=False), patch("dotenv.main.DotEnv.dict", return_value={}):
@@ -39,3 +41,4 @@ CACHES = {
 }
 
 TEST_RUNNER = "config.test_runner.IsolatedDiscoverRunner"
+SPOTIFY_CONTAINMENT_ENABLED = False
