@@ -5,6 +5,7 @@ Bao toan pipeline Full Cascade va che giau chi tiet noi bo cho nguoi dung pho th
 
 import re
 import logging
+from config.containment import SpotifyContainmentError, ensure_spotify_feature_allowed
 from ai_engine.services.rag.service import get_rag_service
 from ai_engine.services.rag.retrieval.cascade import PipelineMode
 from ai_engine.services.rag.grounding.prompt_builder import ESCAPE_HATCH_PHRASE
@@ -113,10 +114,8 @@ def query_website_support(
     website_turns: list[dict] | None = None,
     compressed_memory: str = "",
 ) -> dict:
-    """
-    Thuc thi truy van Website Support qua CodebaseRAGService,
-    an toan hoa dau ra theo quyen is_staff.
-    """
+    """Truy vấn hỗ trợ website qua RAG, dừng ngay và không trả fallback khi cờ chặn bật."""
+    ensure_spotify_feature_allowed()
     effective_mode = PipelineMode.FULL_CASCADE
     if is_staff:
         try:
@@ -139,8 +138,10 @@ def query_website_support(
             use_cache=use_cache,
         )
         raw_dump = rag_res.model_dump()
+    except SpotifyContainmentError:
+        raise
     except Exception as exc:
-        logger.warning("Website Support RAG khong kha dung: %s", exc)
+        logger.warning("Website Support RAG khong kha dung: %s", type(exc).__name__)
         return {
             "answer": (
                 "Hệ thống tra cứu tài liệu hướng dẫn hiện tạm thời gián đoạn kết nối. "

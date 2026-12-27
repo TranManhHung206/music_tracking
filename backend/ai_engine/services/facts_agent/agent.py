@@ -10,6 +10,11 @@ import random
 import logging
 from django.conf import settings
 from django.core.cache import cache
+from config.containment import (
+    SpotifyContainmentError,
+    ensure_llm_egress_allowed,
+    ensure_spotify_feature_allowed,
+)
 from ai_engine.services.llm_client import (
     OpenAICompatibleClient,
     extract_json_object,
@@ -68,10 +73,8 @@ def mark_model_rate_limited(model_name: str, cooldown_seconds: int = 60) -> None
     cache.set(f"groq_circuit_breaker:{model_name}", True, timeout=cooldown_seconds)
 
 def _execute_groq_react_loop(client, model_name: str, user, start_dt, end_dt, period_label: str) -> dict | None:
-    """
-    Thuc thi 1 luot ReAct Loop tren model Groq cu the.
-    Tra ve ket qua dict facts neu thanh cong, hoac None neu that bai / rate limit.
-    """
+    """Thực thi vòng lặp ReAct trên model chỉ định, dừng ngay khi cờ chặn bật."""
+    ensure_llm_egress_allowed()
     user_name = user.get_full_name() or user.first_name or user.username
     selected_lead = random.choice(INVESTIGATION_LEADS)
     messages = [
@@ -95,6 +98,8 @@ def _execute_groq_react_loop(client, model_name: str, user, start_dt, end_dt, pe
 
     try:
         for iteration in range(max_iterations):
+            # Kiểm tra lại cờ chặn trước mỗi vòng lặp gọi LLM.
+            ensure_llm_egress_allowed()
             iterations_used += 1
 
             # Ep model phai tong hop JSON o luot cuoi hoac khi da goi tu 3 cong cu tro len
@@ -177,24 +182,22 @@ def _execute_groq_react_loop(client, model_name: str, user, start_dt, end_dt, pe
                     }
                 break
 
+    except SpotifyContainmentError:
+        raise
     except Exception as e:
         err_msg = str(e)
         if "429" in err_msg or "rate_limit" in err_msg.lower():
-            logger.warning(f"Model {model_name} bi cham nguong Rate Limit (429): {err_msg}. Kich hoat Circuit Breaker 60 giay.")
+            logger.warning(f"Model {model_name} bi cham nguong Rate Limit (429): {type(e).__name__}. Kich hoat Circuit Breaker 60 giay.")
             mark_model_rate_limited(model_name, cooldown_seconds=60)
         else:
-            logger.warning(f"Su co trong ReAct loop cua model {model_name}: {err_msg}")
+            logger.warning(f"Su co trong ReAct loop cua model {model_name}: {type(e).__name__}")
         return None
 
     return None
 
 def run_music_facts_agent(user, start_dt, end_dt, period_label: str = "trong kỳ") -> dict:
-    """
-    Thuc thi Agentic AI tim kiem Music Fun Facts voi kien truc da nha cung cap:
-    - Ho tro OpenAI-compatible endpoint (DeepSeek, Ollama, Proxy...) theo AI_PROVIDER.
-    - Ho tro Groq (Primary -> Backup).
-    - Tang du phong cuoi: Heuristic Engine tinh toan truc tiep tu DB.
-    """
+    """Thực thi Agentic AI tìm Music Fun Facts đa nhà cung cấp khi cờ chặn đang tắt."""
+    ensure_spotify_feature_allowed()
     custom_cfg = get_openai_compatible_config()
     groq_api_key = getattr(settings, 'GROQ_API_KEY', '') or os.getenv('GROQ_API_KEY', '')
     model_primary = getattr(settings, 'AI_MODEL_GROQ', 'openai/gpt-oss-120b')

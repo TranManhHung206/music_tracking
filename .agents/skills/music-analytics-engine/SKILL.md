@@ -5,8 +5,8 @@ description: "Xây dựng hệ thống tính toán thống kê nghe nhạc, trí
 
 # Music Analytics Engine Skill
 
-> **Trạng thái:** `stale` — Đặc tả tham chiếu dưới đây đã lệch kiến trúc hiện hành; bắt buộc kiểm tra `backend/analytics/` trước khi áp dụng. Sẽ đồng bộ đầy đủ tại `M3` / `M6`.
-> **Lưu ý thực tế:** Hệ thống hiện dùng chu kỳ lịch cố định (`week`/`month`/`year`), versioned cache (`analytics_ver:{user_id}` trong `caching.py`, thay cho `delete_pattern`), có thêm `/api/analytics/top-albums/`, `/weekly-comparison/`, `/genres/`, `/periods/`. Endpoint `/api/analytics/bar-chart-race/` đang là legacy sẽ gỡ theo quyết định `G-D04` (`M6-LEGACY`).
+> **Trạng thái:** `stale` — Đặc tả tham chiếu dưới đây đã lệch kiến trúc hiện hành; bắt buộc kiểm tra `backend/analytics/` và `backend/config/containment.py` trước khi áp dụng. Sẽ đồng bộ đầy đủ tại `M3` / `M6`.
+> **Lưu ý thực tế:** Khi `SPOTIFY_CONTAINMENT_ENABLED` bật (mặc định — `SPC-WP01b`), cả 10 endpoint `/api/analytics/` trả HTTP 503 (`code: "SPOTIFY_CONTAINMENT"`) qua `SpotifyFeatureContainmentMixin` và 9 hàm tính toán + `get_calendar_periods` ném `SpotifyContainmentError`; `register_unclassified_artists_batch` trả `0` trước khi ghi CSV. Hệ thống dùng chu kỳ lịch cố định (`week`/`month`/`year`), versioned cache (`analytics_ver:{user_id}` trong `caching.py`, thay cho `delete_pattern`), có thêm `/api/analytics/top-albums/`, `/weekly-comparison/`, `/genres/`, `/periods/`. Endpoint `/api/analytics/bar-chart-race/` đang là legacy sẽ gỡ theo quyết định `G-D04` (`M6-LEGACY`).
 
 Kỹ năng này hướng dẫn phân hệ tính toán và phân tích dữ liệu âm nhạc trong `backend/analytics`.
 

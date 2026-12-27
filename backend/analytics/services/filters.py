@@ -9,6 +9,7 @@ from datetime import datetime, time, timedelta, date
 from django.db.models import Count
 from django.db.models.functions import TruncDate
 from django.utils import timezone
+from config.containment import ensure_spotify_feature_allowed
 from tracker.models import ListeningHistory
 
 def get_time_range_bounds(time_range: str = '30d', start_date_str: str = None, end_date_str: str = None) -> tuple[datetime, datetime, str]:
@@ -89,11 +90,8 @@ def get_cache_ttl_for_range(range_key: str) -> int:
     return 1800
 
 def get_calendar_periods(user, period_type: str = 'week', limit: int = 12) -> list[dict]:
-    """
-    Sinh danh sach cac ky thoi gian Tu Hien Tai Ve Qua Khu.
-    Tuyet doi khong hien thi tuong lai.
-    Moi ky kem so luot nghe thuc te cua nguoi dung (1 truy van TruncDate gom nhom).
-    """
+    """Sinh danh sách các kỳ thời gian kèm lượt nghe thực tế khi cờ chặn đang tắt."""
+    ensure_spotify_feature_allowed()
     now = timezone.now()
     user_tz = timezone.get_current_timezone()
     today = timezone.localdate(now)

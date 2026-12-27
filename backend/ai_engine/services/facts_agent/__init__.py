@@ -8,6 +8,7 @@ from datetime import datetime, date, time, timedelta
 import calendar
 from django.utils import timezone
 from django.core.cache import cache
+from config.containment import ensure_spotify_feature_allowed
 
 from .agent import run_music_facts_agent
 from .harness import generate_heuristic_facts
@@ -99,12 +100,8 @@ def get_or_generate_music_facts(
     force_refresh: bool = False,
     allow_ai_generation: bool = False,
 ) -> dict:
-    """
-    Lay du lieu Music Facts tu Cache hoac kich hoat Groq Agent sinh moi.
-    - Neu allow_ai_generation=False (duyet xem thong thuong): Chi tra ve du lieu Cache
-      hoac tinh toan nhanh qua Heuristic Engine (0 token AI).
-    - Neu allow_ai_generation=True (nguoi dung bam nut thu cong): Kich hoat ReAct Agent voi cooldown 15s.
-    """
+    """Lấy Music Facts từ cache hoặc sinh mới khi cờ chặn hệ thống đang tắt."""
+    ensure_spotify_feature_allowed()
     clean_period = (period_key or 'week').strip()
     cache_key = f"user_music_facts:{user.id}:{clean_period}"
     start_dt, end_dt, period_label = parse_period_to_bounds(clean_period)

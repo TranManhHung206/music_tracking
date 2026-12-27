@@ -22,7 +22,16 @@ from ai_engine.evals.runner import EvaluationRunner
 
 
 def main():
-    """Chay danh gia va in bang so sanh chi tiet."""
+    """Chạy đánh giá benchmark RAG, thoát ngay khi cờ chặn hệ thống đang bật."""
+    from config.containment import (
+        SPOTIFY_FEATURE_CONTAINMENT_MESSAGE,
+        is_spotify_containment_enabled,
+    )
+
+    if is_spotify_containment_enabled():
+        print(SPOTIFY_FEATURE_CONTAINMENT_MESSAGE)
+        return
+
     print("=" * 70)
     print("BENCHMARK HE THONG RAG CODEBASE - GOLDEN DATASET (20 CAU HOI)")
     print("=" * 70)

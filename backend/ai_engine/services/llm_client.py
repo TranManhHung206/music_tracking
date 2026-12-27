@@ -15,6 +15,7 @@ from urllib.parse import urlsplit, urlunsplit
 
 import httpx
 from django.conf import settings
+from config.containment import ensure_llm_egress_allowed
 
 logger = logging.getLogger(__name__)
 
@@ -292,6 +293,8 @@ class OpenAICompatibleClient:
         return headers
 
     def _post_payload(self, payload: dict[str, Any]) -> httpx.Response:
+        """Gửi payload HTTP POST tới endpoint LLM sau khi kiểm tra cờ chặn."""
+        ensure_llm_egress_allowed()
         with httpx.Client(timeout=self.config.timeout_seconds) as client:
             return client.post(
                 self.endpoint_url,

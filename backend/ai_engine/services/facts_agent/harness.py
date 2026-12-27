@@ -10,6 +10,7 @@ import re
 import random
 import logging
 from typing import Any
+from config.containment import SpotifyContainmentError, ensure_spotify_feature_allowed
 from tracker.models import ListeningHistory
 from .tools import (
     query_repeat_loops,
@@ -101,10 +102,8 @@ GROQ_TOOL_DEFINITIONS = [
 ]
 
 def execute_agent_tool(tool_name: str, tool_args: dict, user, start_dt, end_dt) -> dict:
-    """
-    Rao chan bao ve: Chi thuc thi cac tool nam trong ALLOWED_TOOLS.
-    Bat moi ngoai le va tra ve ket qua an toan cho LLM.
-    """
+    """Thực thi tool nằm trong whitelist và không nuốt ngoại lệ SpotifyContainmentError."""
+    ensure_spotify_feature_allowed()
     if tool_name not in ALLOWED_TOOLS:
         return {"error": f"Tool '{tool_name}' khong nam trong danh sach cho phep."}
 
@@ -115,8 +114,10 @@ def execute_agent_tool(tool_name: str, tool_args: dict, user, start_dt, end_dt) 
             return func(user, start_dt, end_dt, min_repeats=min_r)
         else:
             return func(user, start_dt, end_dt)
+    except SpotifyContainmentError:
+        raise
     except Exception as e:
-        logger.error(f"Loi khi thuc thi tool {tool_name}: {e}")
+        logger.error(f"Loi khi thuc thi tool {tool_name}: {type(e).__name__}")
         return {"error": f"Loi khi truy van: {str(e)}"}
 
 def sanitize_and_verify_facts(facts_list: list) -> list[dict]:
@@ -171,11 +172,8 @@ def sanitize_and_verify_facts(facts_list: list) -> list[dict]:
     return valid_facts
 
 def generate_heuristic_facts(user, start_dt, end_dt) -> list[dict]:
-    """
-    Heuristic Fallback Engine:
-    Tu dong goi cac tools truc tiep tren co so du lieu va tong hop dung 3 facts thuc te
-    xung ho 'ban' than thiet, khong bao gio co fact phu dinh.
-    """
+    """Tổng hợp tối đa 3 sự thật âm nhạc từ DB khi cờ chặn đang tắt."""
+    ensure_spotify_feature_allowed()
     facts = []
 
     # 1. Kiem tra Repeat Loops

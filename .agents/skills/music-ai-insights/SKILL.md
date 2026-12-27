@@ -5,8 +5,8 @@ description: "Tích hợp Google Gemini API phân tích tâm lý & cá tính ngh
 
 # Music AI Insights Skill
 
-> **Trạng thái:** `stale` — Đặc tả dưới đây mới phản ánh một phần nhỏ của `backend/ai_engine/`; bắt buộc kiểm tra source code thực tế trước khi áp dụng. Sẽ tách tuyến capability và đồng bộ đầy đủ tại `M5`.
-> **Lưu ý thực tế:** Hệ thống hiện hỗ trợ đa provider (`openai_compatible`, `groq`, `gemini` qua `llm_client.py`), gồm Aura Music Detective (`facts_agent/`), Codebase RAG (**ChromaDB + BM25**, `rag/`), Hybrid Assistant (bộ nhớ 2 lớp + sub-tools, `assistant/`) và `security_guard.py`. Theo `G-D07`, mọi kiểm thử deterministic phải chạy **offline/mocked**, không yêu cầu API key LLM thật.
+> **Trạng thái:** `stale` — Đặc tả dưới đây mới phản ánh một phần nhỏ của `backend/ai_engine/`; bắt buộc kiểm tra source code thực tế (`backend/ai_engine/`, `backend/config/containment.py`) trước khi áp dụng. Sẽ tách tuyến capability và đồng bộ đầy đủ tại `M5`.
+> **Lưu ý thực tế:** Khi `SPOTIFY_CONTAINMENT_ENABLED` bật (mặc định — `SPC-WP01b`), 8 endpoint `/api/ai/` (trừ `assistant/session/clear/`) trả HTTP 503 (`code: "SPOTIFY_CONTAINMENT"`) sau bước 401/403; mọi lời gọi LLM egress (`ensure_llm_egress_allowed`), KNN, persona, facts, trợ lý, RAG (`get_rag_service`, `CodebaseRAGService`, `search_codebase`, `evals/run_eval.py`) và 3 hàm ghi bộ nhớ trợ lý đều bị chặn (`clear_session` luôn hoạt động). Hệ thống hỗ trợ đa provider (`openai_compatible`, `groq`, `gemini` qua `llm_client.py`), gồm Aura Music Detective (`facts_agent/`), Codebase RAG (**ChromaDB + BM25**, `rag/`), Hybrid Assistant (bộ nhớ 2 lớp + sub-tools, `assistant/`) và `security_guard.py`. Theo `G-D07`, mọi kiểm thử deterministic phải chạy **offline/mocked**, không yêu cầu API key LLM thật.
 
 Kỹ năng này hướng dẫn phân hệ trí tuệ nhân tạo cho ứng dụng `backend/ai_engine`.
 

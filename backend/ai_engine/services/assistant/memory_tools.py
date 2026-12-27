@@ -10,6 +10,7 @@ from datetime import datetime
 from typing import Any, Literal
 from pydantic import BaseModel, ValidationError
 
+from config.containment import ensure_spotify_feature_allowed
 from .session_store import DomainKey, get_domain_context, save_persistent_memory
 
 MAX_USER_PREFERENCES = 8
@@ -117,10 +118,8 @@ def tool_update_session_memory(
     domain: DomainKey,
     operations: list[dict | MemoryOperation],
 ) -> dict:
-    """
-    Tool CRUD cho phep Agent/he thong them, sua, xoa cac truong trong Session Persistent Memory.
-    Tra ve so thao tac da ap dung va snapshot bo nho moi nhat.
-    """
+    """Cập nhật bộ nhớ cố định của phiên qua CRUD khi cờ chặn đang tắt."""
+    ensure_spotify_feature_allowed()
     if not operations:
         ctx = get_domain_context(user_id, session_id, domain)
         return {

@@ -9,6 +9,11 @@ import logging
 import os
 from django.conf import settings
 from django.core.cache import cache
+from config.containment import (
+    SpotifyContainmentError,
+    ensure_llm_egress_allowed,
+    ensure_spotify_feature_allowed,
+)
 
 from .config import get_rag_config
 from .schemas import RAGQueryResponse, CitationItem
@@ -41,7 +46,8 @@ class CodebaseRAGService:
         chroma_store: ChromaStore | None = None,
         bm25_store: BM25Store | None = None,
     ):
-        """Khởi tạo dịch vụ RAG với vector store và BM25 store mặc định hoặc truyền vào."""
+        """Khởi tạo dịch vụ RAG với vector store và BM25 store khi cờ chặn đang tắt."""
+        ensure_spotify_feature_allowed()
         self.config = get_rag_config()
         self.chroma_store = chroma_store if chroma_store is not None else ChromaStore()
         if bm25_store is not None:
@@ -59,7 +65,8 @@ class CodebaseRAGService:
         return self.chroma_store.count() > 0 or self.bm25_store.count() > 0
 
     def index_codebase(self, force: bool = False) -> dict:
-        """Quet toan bo codebase va nap vao ChromaStore va BM25Store."""
+        """Quét codebase và nạp vào ChromaStore, BM25Store khi cờ chặn đang tắt."""
+        ensure_spotify_feature_allowed()
         start_time = time.time()
         pipeline = IngestionPipeline(self.config.workspace_root)
         chunks = pipeline.run()
@@ -91,7 +98,8 @@ class CodebaseRAGService:
         }
 
     def ensure_indexed(self) -> None:
-        """Tu dong index neu chua co du lieu."""
+        """Tự động lập chỉ mục khi chưa có dữ liệu và cờ chặn đang tắt."""
+        ensure_spotify_feature_allowed()
         if not self.is_indexed():
             self.index_codebase()
 
@@ -102,7 +110,8 @@ class CodebaseRAGService:
         final_k: int = 5,
         use_cache: bool = True,
     ) -> RAGQueryResponse:
-        """Hoi dap thong tin codebase dua tren Thac truy xuat va Grounding."""
+        """Hỏi đáp thông tin codebase qua RAG khi cờ chặn đang tắt."""
+        ensure_spotify_feature_allowed()
         start_time = time.time()
 
         sec_check = inspect_user_query_security(query_text)
@@ -192,6 +201,8 @@ class CodebaseRAGService:
         return response
 
     def _try_openai_compatible(self, messages: list[dict[str, str]]) -> str | None:
+        """Gọi endpoint OpenAI-compatible cho RAG khi cờ chặn đang tắt."""
+        ensure_llm_egress_allowed()
         config = get_openai_compatible_config()
         if not config.is_configured:
             return None
@@ -207,11 +218,15 @@ class CodebaseRAGService:
                 content = strip_reasoning_blocks(completion.choices[0].message.content or "")
                 if content:
                     return content
+            except SpotifyContainmentError:
+                raise
             except Exception as e:
-                logger.warning("RAG OpenAI-compatible model %s gap su co: %s", model_name, e)
+                logger.warning("RAG OpenAI-compatible model %s gap su co: %s", model_name, type(e).__name__)
         return None
 
     def _try_groq(self, messages: list[dict[str, str]]) -> str | None:
+        """Gọi Groq cho RAG khi cờ chặn đang tắt."""
+        ensure_llm_egress_allowed()
         groq_api_key = getattr(settings, "GROQ_API_KEY", None) or os.getenv("GROQ_API_KEY")
         if not groq_api_key:
             return None
@@ -233,11 +248,15 @@ class CodebaseRAGService:
                 content = strip_reasoning_blocks(completion.choices[0].message.content or "")
                 if content:
                     return content
+            except SpotifyContainmentError:
+                raise
             except Exception as e:
-                logger.warning("Groq model %s gap su co: %s", model_name, e)
+                logger.warning("Groq model %s gap su co: %s", model_name, type(e).__name__)
         return None
 
     def _try_gemini(self, messages: list[dict[str, str]]) -> str | None:
+        """Gọi Google Gemini cho RAG khi cờ chặn đang tắt."""
+        ensure_llm_egress_allowed()
         gemini_api_key = getattr(settings, "GEMINI_API_KEY", None) or os.getenv("GEMINI_API_KEY")
         if not gemini_api_key:
             return None
@@ -259,8 +278,10 @@ class CodebaseRAGService:
                 content = strip_reasoning_blocks(getattr(res, "text", "") or "")
                 if content:
                     return content
+            except SpotifyContainmentError:
+                raise
             except Exception as e:
-                logger.warning("Gemini model %s gap su co: %s", gemini_model, e)
+                logger.warning("Gemini model %s gap su co: %s", gemini_model, type(e).__name__)
         return None
 
     def _generate_answer(self, messages: list[dict[str, str]]) -> str:
@@ -291,7 +312,8 @@ _service_singleton: CodebaseRAGService | None = None
 
 
 def get_rag_service() -> CodebaseRAGService:
-    """Tra ve singleton cua CodebaseRAGService."""
+    """Trả về singleton của CodebaseRAGService khi cờ chặn đang tắt."""
+    ensure_spotify_feature_allowed()
     global _service_singleton
     if _service_singleton is None:
         _service_singleton = CodebaseRAGService()

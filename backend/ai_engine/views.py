@@ -13,6 +13,8 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from rest_framework import status
 
+from config.containment import SpotifyContainmentError, SpotifyFeatureContainmentMixin
+
 logger = logging.getLogger(__name__)
 
 from .models import AIMusicPersona
@@ -37,7 +39,7 @@ from .services.rag.retrieval.cascade import PipelineMode
 
 from django.core.cache import cache
 
-class PersonaGenerateView(APIView):
+class PersonaGenerateView(SpotifyFeatureContainmentMixin, APIView):
     """API kich hoat tien trinh AI phan tich tam ly va ca tinh am nhac cua nguoi dung."""
     permission_classes = [IsAuthenticated]
 
@@ -60,7 +62,7 @@ class PersonaGenerateView(APIView):
         response_serializer = AIMusicPersonaSerializer(persona_obj)
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
 
-class PersonaLatestView(APIView):
+class PersonaLatestView(SpotifyFeatureContainmentMixin, APIView):
     """API lay bao cao AI Music Persona moi nhat cua nguoi dung (chi doc du lieu san co, khong tu dong goi AI)."""
     permission_classes = [IsAuthenticated]
 
@@ -78,7 +80,7 @@ class PersonaLatestView(APIView):
         serializer = AIMusicPersonaSerializer(latest_persona)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
-class PersonaHistoryView(APIView):
+class PersonaHistoryView(SpotifyFeatureContainmentMixin, APIView):
     """API lay danh sach lich su cac bao cao Persona da tao."""
     permission_classes = [IsAuthenticated]
 
@@ -87,7 +89,7 @@ class PersonaHistoryView(APIView):
         serializer = AIMusicPersonaSerializer(personas, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
-class SongRecommendationsView(APIView):
+class SongRecommendationsView(SpotifyFeatureContainmentMixin, APIView):
     """API goi y bai hat co dac tinh am thanh tuong dong bang thuat toan KNN."""
     permission_classes = [IsAuthenticated]
 
@@ -110,7 +112,7 @@ class SongRecommendationsView(APIView):
         except ValueError as e:
             return Response({"error": str(e)}, status=status.HTTP_404_NOT_FOUND)
 
-class MusicFactsView(APIView):
+class MusicFactsView(SpotifyFeatureContainmentMixin, APIView):
     """API lay danh sach su that am nhac do Aura Music Detective Agent truy vet."""
     permission_classes = [IsAuthenticated]
 
@@ -131,7 +133,7 @@ class MusicFactsView(APIView):
         return Response(serializer.data, status=status.HTTP_200_OK)
 
 
-class CodebaseQueryView(APIView):
+class CodebaseQueryView(SpotifyFeatureContainmentMixin, APIView):
     """API hoi dap thong tin codebase va tai lieu du an qua he thong RAG."""
     permission_classes = [IsAuthenticated]
 
@@ -161,7 +163,7 @@ class CodebaseQueryView(APIView):
         return Response(res_serializer.data, status=status.HTTP_200_OK)
 
 
-class CodebaseIndexView(APIView):
+class CodebaseIndexView(SpotifyFeatureContainmentMixin, APIView):
     """API quan tri danh chi muc (re-index) toan bo ma nguon va tai lieu (chi danh cho Admin/Staff)."""
     permission_classes = [IsAuthenticated, IsAdminUser]
 
@@ -171,7 +173,7 @@ class CodebaseIndexView(APIView):
         return Response(stats, status=status.HTTP_200_OK)
 
 
-class HybridAssistantQueryView(APIView):
+class HybridAssistantQueryView(SpotifyFeatureContainmentMixin, APIView):
     """
     API tro ly hoi thoai lai MusicTrack Assistant.
     Bat buoc ap dung user=request.user, tach biet Music Insights va Website Support.
@@ -196,8 +198,10 @@ class HybridAssistantQueryView(APIView):
                 use_cache=data.get('use_cache', True),
             )
             return Response(result.model_dump(), status=status.HTTP_200_OK)
+        except SpotifyContainmentError:
+            raise
         except Exception as exc:
-            logger.exception("HybridAssistantQueryView gap loi ngoai le: %s", exc)
+            logger.exception("HybridAssistantQueryView gặp lỗi ngoại lệ: %s", type(exc).__name__)
             return Response(
                 {"error": "Máy chủ Assistant gặp sự cố khi xử lý yêu cầu. Vui lòng thử lại sau."},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,

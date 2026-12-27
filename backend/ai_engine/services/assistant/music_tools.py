@@ -28,6 +28,7 @@ from ai_engine.services.facts_agent.tools import (
     query_night_owl_anomaly,
     query_marathon_sessions,
 )
+from config.containment import ensure_spotify_feature_allowed
 from tracker.models import ListeningHistory, Track
 from .artist_tools import (
     collect_artist_subtools_bundle,
@@ -511,10 +512,8 @@ def collect_music_insights_bundle(
     session_entities: dict | None = None,
     persistent_memory: dict | None = None,
 ) -> dict:
-    """
-    Thu thap chon loc so lieu am nhac chi doc cua dung user dang dang nhap.
-    Tra ve aggregates, Scope metadata, Evidence khop cau hoi va memory_baseline_ops.
-    """
+    """Thu thập số liệu âm nhạc chỉ đọc theo user khi cờ chặn đang tắt."""
+    ensure_spotify_feature_allowed()
     if not user or not getattr(user, "is_authenticated", False):
         raise ValueError("Yêu cầu người dùng đã đăng nhập.")
 

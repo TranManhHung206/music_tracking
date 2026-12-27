@@ -491,7 +491,7 @@ class AnalyticsContainmentTests(APITestCase):
         self.assertEqual(calculations._ALL_CSV_ARTIST_NAMES, set())
 
     def test_t7_genre_api_and_auto_register_do_not_write_csv_when_contained(self):
-        """Xác nhận API thể loại trả 200 hợp lệ và không ghi CSV tạm khi cờ bật."""
+        """Xác nhận API thể loại trả 503 và classify_artist_genres không ghi CSV tạm khi cờ bật."""
         from django.test import override_settings
 
         with override_settings(SPOTIFY_CONTAINMENT_ENABLED=True):
@@ -504,8 +504,8 @@ class AnalyticsContainmentTests(APITestCase):
                 auto_register=True,
             )
 
-        self.assertEqual(resp.status_code, 200)
-        self.assertIn("genres", resp.json())
+        self.assertEqual(resp.status_code, 503)
+        self.assertEqual(resp.json().get("code"), "SPOTIFY_CONTAINMENT")
         self.assertFalse(self.temp_dir.exists())
         self.assertEqual(calculations._ALL_CSV_ARTIST_NAMES, set())
 

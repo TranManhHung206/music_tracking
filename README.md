@@ -8,12 +8,14 @@ Music Analytics Dashboard là nền tảng web giúp người dùng tự động
 
 ### 1. Đồng Bộ & Theo Dõi Lượt Nghe Tự Động
 * Đăng nhập bằng tài khoản Spotify qua OAuth 2.0 với quyền tối thiểu `user-read-recently-played`.
-* **Cờ chặn tạm thời (`SPOTIFY_CONTAINMENT_ENABLED`, mặc định bật):** Để giảm rủi ro, khi cờ bật (mặc định khi thiếu, rỗng hoặc gõ sai trong môi trường), hệ thống không gọi thêm dữ liệu nghe nhạc từ Spotify, không gọi Deezer/iTunes, không ghi đặc trưng âm thanh ước lượng và không ghi thêm nghệ sĩ vào CSV. Đăng nhập, đăng xuất, ngắt kết nối Spotify và xóa phiên trợ lý vẫn hoạt động. Chỉ đặt `SPOTIFY_CONTAINMENT_ENABLED=false` hoặc `0` mới tắt cờ.
+* **Cờ chặn tạm thời (`SPOTIFY_CONTAINMENT_ENABLED`, mặc định bật):** Để giảm rủi ro, khi cờ bật (mặc định khi thiếu, rỗng hoặc gõ sai trong môi trường), hệ thống không gọi thêm dữ liệu nghe nhạc từ Spotify, không gọi Deezer/iTunes, không ghi đặc trưng âm thanh ước lượng, không ghi thêm nghệ sĩ vào CSV, đồng thời tạm ngưng toàn bộ API phân tích (`/api/analytics/`), KNN, AI Persona/Facts, Trợ lý và RAG (trả HTTP 503 với `code: "SPOTIFY_CONTAINMENT"`), không gửi dữ liệu tới LLM và không ghi mới bộ nhớ trợ lý. Đăng nhập, đăng xuất, ngắt kết nối Spotify, xóa phiên trợ lý (`POST`/`DELETE /api/ai/assistant/session/clear/`), xem lịch sử/trạng thái tracker và Django Admin vẫn hoạt động. Chỉ đặt `SPOTIFY_CONTAINMENT_ENABLED=false` hoặc `0` mới tắt cờ.
 * Khi cờ chặn được tắt tường minh: hỗ trợ nút bấm đồng bộ tức thì và tác vụ nền lấy tiếp các bài hát vừa nghe (endpoint `/v1/audio-features` đã bị gỡ vĩnh viễn; luồng làm giàu dữ liệu dùng DSP preview/ước lượng).
 * Cơ Chế Chống Trùng Lặp Lượt Nghe (Deduplication): Hệ thống đối chiếu chính xác thời điểm bạn nghe từng bài hát (mốc thời gian played_at), chỉ lưu lại những lượt nghe mới và tự động bỏ qua các bản ghi trùng lặp khi nghe lại nhiều lần.
 * Bảo Mật & Mã Hóa Token Spotify: Toàn bộ access token và refresh token của người dùng đều được mã hóa xác thực bằng Fernet (AES-128-CBC kết hợp HMAC-SHA256, khóa 32 bytes) trước khi lưu vào cơ sở dữ liệu.
 
 ### 2. Bảng Điều Khiển Phân Tích Trực Quan
+
+Lưu ý: Khi `SPOTIFY_CONTAINMENT_ENABLED` bật (mặc định), cả 10 endpoint `/api/analytics/` đều tạm ngưng và trả HTTP 503 (`code: "SPOTIFY_CONTAINMENT"`). Khi cờ được tắt tường minh:
 * **Biểu Đồ Radar Đặc Tính Âm Thanh & Minh Bạch Nguồn Dữ Liệu:** Trích xuất trực tiếp từ sóng âm thanh 30 giây (DSP Engine) bằng thư viện `librosa` để đo đạc BPM thật, năng lượng RMS thật, độ mộc mạc và tâm trạng bài hát; hiển thị rõ tỷ lệ dữ liệu đo trực tiếp so với ước lượng ngay trên giao diện.
 * **Bản Đồ Nhiệt Thích Ứng Đa Chu Kỳ (Adaptive Calendar Heatmap):** Tự động chuyển đổi giao diện theo chu kỳ thời gian và hỗ trợ chạm/nhấn trực tiếp từng ô trên cả máy tính lẫn màn hình cảm ứng:
   * **Chu kỳ Tuần (Week):** Ma trận 7 ngày x 24 giờ phân tích nhịp sinh học và khung giờ nghe nhạc nổi bật trong tuần.
@@ -32,6 +34,8 @@ Music Analytics Dashboard là nền tảng web giúp người dùng tự động
 * Tự động thông báo khi xem các chu kỳ trong quá khứ chưa có dữ liệu kèm nút quay về kỳ hiện tại.
 
 ### 4. AI Music Persona & Agentic AI Thám Tử Âm Nhạc
+
+Lưu ý: Khi `SPOTIFY_CONTAINMENT_ENABLED` bật (mặc định), toàn bộ endpoint AI Persona, Facts, KNN, Trợ lý, RAG và mọi lời gọi LLM ra ngoài đều tạm ngưng (HTTP 503 `code: "SPOTIFY_CONTAINMENT"`). Khi cờ được tắt tường minh:
 * Hồ sơ Tính cách Âm nhạc AI: Tích hợp mô hình AI (Groq hoặc Google Gemini) để phân tích tâm lý, cảm xúc nghe nhạc, khung giờ thưởng thức lý tưởng và lời khuyên âm nhạc dành riêng cho bạn.
 * Thám Tử Âm Nhạc Agentic AI (Aura Music Detective): Tích hợp Groq Function Calling (chu trình ReAct: Thought - Tool Call - Synthesis) kết hợp bộ khung điều khiển Harness an toàn. Agent tự động gọi các công cụ truy vấn cơ sở dữ liệu để tìm kiếm các sự thật âm nhạc bất ngờ (cày lặp bài hát, thói quen cú đêm, phiên nghe marathon, độ trung thành nghệ sĩ, cú nhảy năng lượng đột ngột) kèm số liệu và bằng chứng thực tế.
 * Kiến Trúc LLM 3 Tầng Dự Phòng Tự Phục Hồi (Cascading Multi-Tier Architecture):
@@ -44,6 +48,8 @@ Music Analytics Dashboard là nền tảng web giúp người dùng tự động
 
 
 ### 5. Trợ Lý Lai MusicTrack Assistant (Dữ Liệu Âm Nhạc & Hỗ Trợ Website)
+
+Lưu ý: Khi `SPOTIFY_CONTAINMENT_ENABLED` bật (mặc định), `/api/ai/assistant/query/` tạm ngưng (HTTP 503) và hệ thống không ghi mới bộ nhớ trợ lý; riêng `POST`/`DELETE /api/ai/assistant/session/clear/` vẫn hoạt động để xóa phiên có sẵn. Khi cờ được tắt tường minh:
 * **3 Chế Độ Hỏi Đáp Linh Hoạt:** Cho phép chọn chế độ `Tự động` (nhận diện ý định và hỏi làm rõ nếu câu hỏi mơ hồ), `Dữ liệu Âm nhạc` (hỏi đáp cá nhân hóa) hoặc `Hỗ trợ Website` (hướng dẫn sử dụng và giải đáp cơ chế).
 * **Phân Tích Dữ Liệu Âm Nhạc Cá Nhân & Nghệ Sĩ Theo Khoảng Thời Gian:** Tự động đồng bộ với chu kỳ đang chọn hoặc khoảng ngày bạn nhập trong câu hỏi (kể cả câu hỏi nối tiếp tham chiếu tới nghệ sĩ/bài hát vừa thảo luận), chọn lọc đúng công cụ và căn cứ số liệu liên quan, hỗ trợ tổng hợp chuyên sâu cho từng nghệ sĩ cụ thể (tổng lượt nghe, bài hát nghe nhiều nhất, thời lượng ước tính, thói quen và so sánh kỳ trước).
 * **Bộ Nhớ Hội Thoại Nén Tự Động:** Lưu 6 lượt chi tiết gần nhất mỗi miền và tự động nén các lượt cũ hơn thành bộ nhớ phiên (30 phút) để trợ lý duy trì ngữ cảnh mạch lạc trong các cuộc trò chuyện dài, có thể xóa ngay bất kỳ lúc nào.
@@ -95,7 +101,7 @@ DATABASE_URL=sqlite:///db.sqlite3
 SPOTIFY_CLIENT_ID=your_spotify_client_id
 SPOTIFY_CLIENT_SECRET=your_spotify_client_secret
 SPOTIFY_REDIRECT_URI=http://localhost:8000/api/users/spotify/callback/
-# Co chan dong bo Spotify & lam giau du lieu (mac dinh bat; chi dat false hoac 0 de tat)
+# Co chan dong bo, lam giau, phan tich, KNN, AI & RAG (mac dinh bat; chi dat false hoac 0 de tat)
 SPOTIFY_CONTAINMENT_ENABLED=True
 
 # Cau hinh AI (Chon openai_compatible, groq hoac gemini)

@@ -6,6 +6,7 @@ Vector 5D: [danceability, energy, valence, acousticness, normalized_tempo].
 
 import numpy as np
 from sklearn.neighbors import NearestNeighbors
+from config.containment import ensure_spotify_feature_allowed
 from tracker.models import Track
 
 # Bang trong so dac trung am thanh (Feature Weights)
@@ -36,11 +37,9 @@ def apply_feature_weights(raw_vector: list[float] | np.ndarray) -> np.ndarray:
     return np.array(raw_vector, dtype=float) * SQRT_WEIGHTS
 
 def get_song_recommendations(seed_track_identifier: str, top_k: int = 5) -> dict:
-    """
-    Tim kiem Top K bai hat tuong dong nhat voi seed_track dua tren khoang cach Weighted Euclidean.
-    seed_track_identifier: spotify_id hoac primary key cua Track.
-    """
-    # 1. Tim seed track
+    """Tìm Top K bài hát tương đồng bằng Weighted Euclidean KNN khi cờ chặn đang tắt."""
+    ensure_spotify_feature_allowed()
+    # 1. Tìm seed track.
     seed_track = (
         Track.objects.filter(spotify_id=seed_track_identifier).first()
         or Track.objects.filter(id=seed_track_identifier if str(seed_track_identifier).isdigit() else None).first()
